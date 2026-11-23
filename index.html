@@ -43,9 +43,31 @@
   #dl { left: 0; } #dr { right: 0; }
   #jump { right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 20px);
     width: 92px; height: 92px; font-size: 17px; }
-  #swap { right: calc(env(safe-area-inset-right) + 126px); bottom: calc(env(safe-area-inset-bottom) + 32px);
-    width: 62px; height: 62px; font-size: 24px; display: none; }
+  #swap { right: calc(env(safe-area-inset-right) + 30px); bottom: calc(env(safe-area-inset-bottom) + 124px);
+    width: 56px; height: 56px; font-size: 22px; display: none; }
   .solo #swap { display: flex; }
+  #act { right: calc(env(safe-area-inset-right) + 124px); bottom: calc(env(safe-area-inset-bottom) + 26px);
+    width: 74px; height: 74px; font-size: 30px; display: none; }
+  .act-on #act { display: flex; }
+  #act.ready { border-color: #ffd166; box-shadow: 0 0 14px #ffd166; background: rgba(255,209,102,.3); }
+
+  .panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; z-index: 15;
+    background: rgba(20,12,40,.94); border: 3px solid #fff; border-radius: 16px; padding: 14px 18px; text-align: center; z-index: 25;
+    width: min(440px, calc(100% - 40px)); }
+  .panel.show { display: block; }
+  .panel .row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+  .panel .mbtn { min-width: 120px; }
+  #choice-who { color: #ffd166; font-weight: 800; font-size: 14px; }
+  #choice-text { font-size: 18px; margin-top: 4px; }
+  #mg-title { font-size: 20px; font-weight: 800; }
+  #mg-text { font-size: 13px; opacity: .85; margin: 4px 0 10px; }
+  #mg-bar { position: relative; height: 26px; border-radius: 13px; background: #3a3350; overflow: visible; margin: 0 6px; }
+  #mg-zone { position: absolute; top: 0; height: 100%; background: #5ec26a; border-radius: 8px; }
+  #mg-needle { position: absolute; top: -5px; width: 5px; height: 36px; background: #fff; border-radius: 3px; margin-left: -2px; }
+  #mg-hits { font-size: 22px; margin-top: 8px; letter-spacing: 4px; }
+  #mg-btn { font-size: 20px; padding: 12px 30px; margin-top: 6px; }
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translate(-53%, -50%); } 75% { transform: translate(-47%, -50%); } }
 
   .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
     flex-direction: column; text-align: center; padding: 20px; }
@@ -100,7 +122,18 @@
 <div id="controls">
   <div id="dpad"><div class="half" id="dl">◀</div><div class="half" id="dr">▶</div></div>
   <div class="btn" id="swap">⇄</div>
+  <div class="btn" id="act">✋</div>
   <div class="btn" id="jump">SPRUNG</div>
+</div>
+<div class="panel" id="choice">
+  <div id="choice-who"></div><div id="choice-text"></div>
+  <div class="row"><button class="mbtn primary" id="ch-yes">Ja 🍻</button><button class="mbtn" id="ch-no">Nein 🙅</button></div>
+</div>
+<div class="panel" id="mg">
+  <div id="mg-title"></div><div id="mg-text"></div>
+  <div id="mg-bar"><div id="mg-zone"></div><div id="mg-needle"></div></div>
+  <div id="mg-hits"></div>
+  <button class="mbtn primary" id="mg-btn">JETZT!</button>
 </div>
 
 <div id="flash"></div>
@@ -152,7 +185,7 @@ const CONFIG = {
   title:      '{hero}s Lebensreise',
   subtitle:   '14.12. · 26 Jahre · 7 Quests',
   endTitle:   'Alles Gute zum 26. Geburtstag, {hero}! 🎂',
-  endMessage: 'Liebe Caro, ich wünsche dir alles gute zum Geburtstag und ein tolles weiteres Lebensjahr',
+  endMessage: 'XOXO Alles liebe zum Geburtstag',
 };
 
 /* Aussehen der Figuren
@@ -174,15 +207,22 @@ const LOOK = {
   lasse:      { hair: '#e3c16f', style: 'short', top: '#457b9d', legs: 'pants', bottom: '#2b2d42' },
   heroFI:     { hair: HAIR_HERO, style: 'long', top: '#1d3557', legs: 'pants', bottom: '#2b2d42', acc: ['beanie', 'scarf'], beanie: '#e63946', scarf: '#ffffff' },
   giulia:     { hair: '#2b1a12', style: 'long', top: '#2a9d8f', legs: 'pants', bottom: '#2b2d42', acc: ['beanie', 'scarf'], beanie: '#f4a261', scarf: '#e9c46a' },
-  opponent:   { hair: '#222222', style: 'short', top: '#e63946', legs: 'shorts', bottom: '#ffffff', acc: ['stick'] },
+  opponent:   { hair: '#222222', style: 'pony', top: '#e63946', legs: 'skirt', bottom: '#ffffff', acc: ['stick'] },
+  keeper:     { hair: '#222222', style: 'short', top: '#ff9f1c', legs: 'pants', bottom: '#333333', acc: ['glasses'] },
+  guest1:     { hair: '#222222', style: 'short', top: '#ffbe0b', legs: 'pants', bottom: '#3a3a4a' },
+  guest2:     { hair: '#c1440e', style: 'bob', top: '#8338ec', legs: 'skirt', bottom: '#8338ec' },
+  guest3:     { hair: '#e3c16f', style: 'short', top: '#06d6a0', legs: 'pants', bottom: '#264653', acc: ['glasses'] },
 };
 
 /* =====================================================================
    2) QUESTS
    Karten-Zeichen:
-     #  Boden     =  Block      ~  Eis (rutschig)      L  LK-Tür (nur Heldin kommt durch)
-     c  Sammelobjekt (Emoji aus "items")   v  Wasser (senkt den Pegel)   *  Bonus-Geschenk
-     e  Gegner    P  Boss       F  Checkpoint-Flagge   Z  Ziel
+     #  Boden     =  Block      ~  Eis (rutschig)     w  Wasser (gefährlich)     L  LK-Tür (nur Heldin)
+     c  Sammelobjekt (Emoji aus "items")   v  Wasser zum Trinken (senkt den Pegel)   *  Bonus
+     s  Tragbares Objekt (Emoji aus "carry", mit ✋ aufheben/abgeben)
+     S  Baustelle (z. B. Sandburg)   K  Kessel/Topf   H  Durchreiche in einer Wand
+     k  Krabbe im Wasser (bewegliche Plattform)   n  Party-Gast (bietet Drinks an)
+     o  Ball   g  Torhüterin   e  Gegner   P  Boss   F  Checkpoint   Z  Ziel
      @  Start Heldin    &  Start Partner/in
      1 2 3  Druckplatte -> öffnet Tor A B C (nur solange jemand draufsteht)
    Jede Karte hat 14 Zeilen.
@@ -190,123 +230,144 @@ const LOOK = {
 const LEVELS = [
   {
     chapter: 'Kapitel 1 · Kindheit', name: 'Sommer in Dänemark', theme: 'beach',
-    goalText: 'Muscheln für die Sandburg sammeln', items: ['🐚'], goal: '🏰',
+    goalText: 'Sandburg bauen, dann übers Meer zur Eisbude', items: [], bonus: '🐚', goal: '🍦',
+    carry: ['🪣'],
+    station: { need: 6, label: 'Sandburg', icon: '🪣', opens: 'A', doneText: 'Die Sandburg steht! 🏰 Die Absperrung ist offen.' },
+    movers: { emoji: '🦀', range: 1.6, speed: 1.1 },
     enemy: { emoji: '🦀', speed: 22 },
     hero: LOOK.heroKid, partner: { name: 'Lotti', look: LOOK.lottiKid },
     intro: [
       { who: null, text: '14.12. – {hero} ist da! 🎉 Ein paar Jahre später: Sommerurlaub in Dänemark …' },
-      { who: 'partner', text: '{hero}, komm! Wir sammeln Muscheln für die größte Sandburg am ganzen Strand!' },
-      { who: null, text: 'Auf Krabben kann man draufspringen. Schranken gehen nur auf, solange jemand auf dem Schalter steht.' },
+      { who: 'partner', text: '{hero}, wir bauen die größte Sandburg am ganzen Strand! Dafür brauchen wir 6 Eimer Sand.' },
+      { who: null, text: 'Mit ✋ hebt ihr einen Eimer auf und kippt ihn an der Baustelle aus. Danach geht’s übers Meer zur Eisbude – die Krabben sind eure Brücke!' },
     ],
-    outro: [ { who: 'partner', text: 'Die schönste Sandburg in ganz Dänemark! 🏰' } ],
+    outro: [ { who: 'partner', text: 'Sandburg gebaut UND Eis bekommen. Bester Urlaub! 🍦' } ],
     map: [
-      "..............................#.........................................",
-      "..............................#.........................................",
-      "..............................#.........................................",
-      "..............................#.........................................",
-      "..............................#.........................................",
-      "..............................#...............*.........................",
-      "..............................#...............==........................",
-      "............c.................A............c............................",
-      "...........===................A...........===................c..........",
-      "........c..........c..........A....................c........===.........",
-      ".......===....................A.......===...............................",
-      "......@.&.....e..........1....A...1.F....e..............c.e.........Z...",
-      "##################...#############################...###################",
-      "##################...#############################...###################",
+      "......................................................=...........................................................................",
+      "......................................................=...........................................................................",
+      "......................................................=...........................................................................",
+      "......................................................=...........................................................................",
+      "......................................................=...........................................................................",
+      "......................s...............................=...........................................................................",
+      ".....................===..............................=...........................................................................",
+      ".................s....................................=...........................................................................",
+      "................===...................................A...........................................................................",
+      ".............s................*.............s.........A...........................................................................",
+      "............===..............===...........===........A.................................F.......*.................................",
+      "...s..@.&..................S......s...e.........e...F.A.....k...=...k...=...k...=...k...=...k...=...k...=...k...............Z.....",
+      "#########################################################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww###################",
+      "#########################################################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww###################",
     ],
   },
   {
     chapter: 'Kapitel 2 · Teenagerjahre', name: 'Hockey in Hamburg', theme: 'hockey',
-    goalText: 'Alle Bälle holen, dann ab ins Tor', items: ['⚪'], goal: '🥅',
-    enemy: { look: LOOK.opponent, speed: 30 },
+    goalText: 'Schießt 5 Tore!', items: [], goal: null,
+    ball: { need: 5, goalCol: 44 }, keeper: LOOK.keeper,
+    enemy: { look: LOOK.opponent, speed: 30, patrol: 4, harmless: true },
     hero: LOOK.heroHockey, partner: { name: 'Mitspielerin', look: LOOK.mateHockey },
     intro: [
-      { who: 'partner', text: 'Training! Wir brauchen alle Bälle, bevor der Trainer pfeift.' },
-      { who: null, text: 'Die Gegnerinnen blocken euch – drüber oder drauf springen! Die hohe Platte erreicht nur {hero} mit dem Doppelsprung.' },
+      { who: 'partner', text: 'Abschlusstraining! Wir müssen 5 Tore schießen – an der Torhüterin vorbei.' },
+      { who: null, text: 'Lauft in den Ball, um zu dribbeln. ✋ = Schuss. Spielt euch den Ball zu, die Verteidigerinnen grätschen dazwischen!' },
     ],
-    outro: [ { who: 'hero', text: 'Tooor! 🏑' } ],
+    outro: [ { who: 'hero', text: 'Fünf Tore! Der Trainer ist sprachlos. 🏑' } ],
     map: [
-      "................#...................................#.........................",
-      "................#...................................#.........................",
-      "................#...................................#.........................",
-      "................#...................................#.........................",
-      "................#...................................#.........................",
-      "................#...................................#.........................",
-      "................#...................................#.........................",
-      "................A...........c.................2.....B.........................",
-      "................A..........===...............===....B.........................",
-      "................A.......c............c..............B.............c...........",
-      "................A......===..........................B............===..........",
-      "......@.&..1....A...1..........e.........F..........B...2...c..e.......e...Z..",
-      "####################################...#######################################",
-      "####################################...#######################################",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#...........................................===#",
+      "#.............===.............==...............#",
+      "#.....................o........................#",
+      "#...@..&.....................e......e.....g....#",
+      "################################################",
+      "################################################",
     ],
   },
   {
     chapter: 'Kapitel 3 · Oberstufe', name: 'Chemie-LK in Buxtehude', theme: 'school',
-    goalText: 'Die 3 Chemikalien aus dem Labor holen', items: ['🧪', '⚗️', '🧫'], goal: '🏆',
+    goalText: 'Trank brauen – erst dann darf {hero} raus', items: ['🧪', '⚗️', '🧫'], goal: '🏆',
+    carry: ['🔥', '🧂', '🍋'],
+    station: { need: 3, label: 'Kessel', icon: '⚗️', needItems: true, opens: 'A',
+      minigame: { title: 'Brauen! ⚗️', text: 'Tippe JETZT, wenn der Zeiger im grünen Bereich ist – 3 Mal.' },
+      doneText: 'Der Trank ist fertig! 🎉 Die Labortür geht auf.' },
     enemy: { emoji: '💨', fly: true, speed: 1.4, range: 3 },
     hero: LOOK.heroChemie, partner: { name: 'Karina', look: LOOK.karina },
     intro: [
-      { who: 'partner', text: 'Ich darf nicht ins Labor – bin ja nicht im Chemie-LK. Aber ich halte dir von draußen die Tür auf!' },
-      { who: null, text: 'Durch die gelbe LK-Tür kommt nur {hero}. {partner} klettert über das Dach auf die andere Seite.' },
+      { who: 'hero', text: 'Chemie-LK: Wir sollen einen Trank brauen – und keiner darf raus, bevor er fertig ist!' },
+      { who: 'partner', text: 'Ich bin ja nicht im LK … aber ich besorg dir die Sachen von draußen: Brenner, Salz aus der Mensa und eine Zitrone!' },
+      { who: null, text: '{partner} legt die Sachen in die Durchreiche (✋). {hero} sammelt die 3 Chemikalien im Labor und bringt alles zum Kessel.' },
     ],
     outro: [ { who: 'hero', text: 'Experiment gelungen – und es ist nichts explodiert. Fast. 💥' } ],
     map: [
-      "................................................................................",
-      "................................................................................",
-      "................................................................................",
-      "................................................................................",
-      "...................===========================..................................",
-      "...................=.........................=..................................",
-      "................==.=..........c..............=..................................",
-      "...................L.........===.............A..................................",
-      ".............==....L.....c.........e.........A..................................",
-      "...................L....===..................A...............*..................",
-      "..........==.......L.........................A..........==......................",
-      "......@.&..........L.....................c...A...1..F...............e.......Z...",
-      "############################################################...#################",
-      "############################################################...#################",
+      "....................................................................................",
+      "....................................................................................",
+      "....................................................................................",
+      "........................................s...........................................",
+      "............................=============================...........................",
+      "............................#...........................=...........................",
+      "........................==..#............c..............=...........................",
+      "............................#...........===..e..........=...........................",
+      ".....................==.....#.......c............c......A...........................",
+      ".............s..............#......===..........===.e...A........*..................",
+      "............===...==........#...........................A.......===.................",
+      "...s....&...................H...@...........K...........A...F...................Z...",
+      "####################################################################################",
+      "####################################################################################",
     ],
   },
   {
     chapter: 'Kapitel 4 · Partyzeit', name: 'Die Party mit Laura', theme: 'party',
-    goalText: '8 Drinks für alle – Pegel im Blick!', items: ['🍹', '🍺', '🥂'], goal: '🪩', need: 8, pegel: true,
+    goalText: '8 Drinks für die Gruppe – selbst nüchtern bleiben!', items: ['🍹', '🍺', '🥂'], goal: '🪩', need: 8, pegel: true,
+    enemy: { emoji: '🥃', fly: true, speed: 1.7, range: 2.2, drink: true },
+    npcs: {
+      looks: [LOOK.guest1, LOOK.guest2, LOOK.guest3],
+      offers: ['Na, noch einen Shot? 🥃', 'Trink doch einen mit! 🍻', 'Pfeffi geht immer! 🌿', 'Auf {hero}! Einen noch? 🥂', 'Probier mal meinen Cocktail! 🍹'],
+      push: ['Ach komm, nur einen!', 'Sei kein Frosch! 🐸', 'Einer geht noch, einer geht noch rein! 🎶'],
+    },
     hero: LOOK.heroParty, partner: { name: 'Laura', look: LOOK.laura },
     intro: [
-      { who: 'partner', text: 'Party! Wir brauchen Getränke für alle – mindestens 8 Stück!' },
-      { who: null, text: 'Jeder Drink hebt den Pegel. Bei 4 gibt’s einen Filmriss und es geht zurück zur Flagge. 💧 Wasser senkt den Pegel.' },
+      { who: 'partner', text: 'Party! Wir holen Getränke für die ganze Gruppe – 8 Stück!' },
+      { who: null, text: 'Aber Vorsicht: Fliegende Shots 🥃 und Leute, die euch was anbieten, heben den Pegel. Bei 4 gibt’s einen Filmriss. 💧 Wasser hilft.' },
+      { who: null, text: 'Wer Ja sagt, bekommt auch einen Drink für die Gruppe mit … auf eigene Gefahr. 😉' },
     ],
     outro: [ { who: 'partner', text: 'Legendäre Nacht. Wir erzählen niemandem davon. 🪩' } ],
     map: [
-      "..............................#.............................................",
-      "..............................#.............................................",
-      "..............................#.............................................",
-      "..............................#.............................................",
-      "..............................#.............................................",
-      "..............................#.............................................",
-      "..............................#.............................................",
-      "................c.............A.................c...........................",
-      "...............===............A................===..........................",
-      "............c..........c......A..........c..................c...............",
-      "...........===........===.....A.............==.............===..............",
-      ".....v@.&.....c...........1.v.A....1..c.......v....F...c.......v..c.....Z...",
-      "########################################...#################################",
-      "########################################...#################################",
+      "..................................................................................#.........",
+      "..................................................................................#.........",
+      "..................................................................................#.........",
+      "..................................................................................#.........",
+      "..................................................................................#.........",
+      "..................................................................................#.........",
+      "..................................................................................#.........",
+      "...................c................................c.............................A.........",
+      "..................===..............................===............................A.........",
+      "...............c............e................c..........e.........................A.........",
+      "............e.===...............................==.......................e........A.........",
+      "....@.&...c.............n.....v..c...e..n.F......v..........n.F.v.e...c.....n...1.A..1.v.Z..",
+      "############################################...#############################################",
+      "############################################...#############################################",
     ],
   },
   {
     chapter: 'Kapitel 5 · Bachelor', name: 'TU Braunschweig', theme: 'uni',
-    goalText: 'Besiegt Prof. Langemann!', items: [], goal: '🎓',
-    boss: { name: 'Prof. Langemann', hp: 3, from: 20, to: 62 },
+    goalText: 'Besteht IngMa A und IngMa B!', items: [], goal: '🎓',
+    boss: { name: 'Prof. Langemann', from: 20, to: 62, phases: [ { label: 'IngMa A', hp: 3 }, { label: 'IngMa B', hp: 3, rain: true } ] },
     hero: LOOK.heroUni, partner: { name: 'Lotti', look: LOOK.lotti },
     intro: [
-      { who: 'partner', text: 'Die Mathe-Klausur bei Langemann … zusammen schaffen wir das!' },
+      { who: 'partner', text: 'Die IngMa-Klausur bei Langemann … zusammen schaffen wir das!' },
       { who: 'boss', text: 'Ah, Frau {hero}. Dann zeigen Sie mal, was Sie können!' },
-      { who: null, text: 'Springt ihm 3× auf den Kopf und weicht den Formeln aus!' },
+      { who: null, text: 'Springt ihm auf den Kopf und weicht den Formeln aus!' },
     ],
-    outro: [ { who: 'partner', text: 'BESTANDEN!!! 🎓' } ],
+    rage: [
+      { who: 'boss', text: 'WAS?! Sie haben IngMa A bestanden?! 😡' },
+      { who: 'boss', text: 'Na schön. Dann sehen wir uns in IngMa B! Und diesmal regnet es Integrale!' },
+      { who: 'partner', text: 'Ohne Pause?! Okay {hero} – Runde zwei!' },
+    ],
+    outro: [ { who: 'partner', text: 'IngMa A UND B bestanden!!! 🎓' } ],
     map: [
       "..............#.................................................",
       "..............#.................................................",
@@ -353,12 +414,16 @@ const LEVELS = [
   },
   {
     chapter: 'Kapitel 7 · Erasmus', name: 'Helsinki', theme: 'helsinki',
-    goalText: 'Zutaten für Lachssuppe, dann ab in die Sauna', items: ['🐟', '🥔', '🌿', '🥛'], goal: '🧖',
+    goalText: 'Zutaten zum Topf, Lachssuppe kochen, ab in die Sauna', items: [], goal: '🧖', goalNeedsStation: true,
+    carry: ['🐟', '🥔', '🌿', '🥛'],
+    station: { need: 4, label: 'Lohikeitto', icon: '🍲',
+      minigame: { title: 'Umrühren! 🍲', text: 'Tippe JETZT, wenn der Löffel im grünen Bereich ist – 3 Mal.' },
+      doneText: 'Lohikeitto ist fertig! 😋 Jetzt ab in die Sauna.' },
     enemy: { emoji: '⛄', speed: 18 },
     hero: LOOK.heroFI, partner: { name: 'Giulia', look: LOOK.giulia },
     intro: [
       { who: 'partner', text: 'Ciao {hero}! Ich hab gehört, hier isst man Lohikeitto und geht danach in die Sauna?' },
-      { who: 'hero', text: 'Genau! Wir brauchen Lachs, Kartoffeln, Dill und Sahne.' },
+      { who: 'hero', text: 'Genau! Wir bringen Lachs, Kartoffeln, Dill und Sahne zum Topf (✋) und kochen die Suppe.' },
       { who: null, text: 'Vorsicht: Eis ist rutschig, und die Schneemänner sind nicht so freundlich, wie sie aussehen.' },
     ],
     outro: [ { who: 'partner', text: 'Lachssuppe und Sauna – perfetto! 🧖‍♀️' } ],
@@ -369,12 +434,12 @@ const LEVELS = [
       "......................................#............................#..............",
       "......................................#............................#..............",
       "......................................#............................#..............",
-      "......................................#.............c..............#..............",
-      "..........................c...........A............===..........2..B..............",
+      "......................................#.............s..............#..............",
+      "..........................s...........A............===..........2..B..............",
       ".........................===..........A........................===.B..............",
-      "................c..............c......A.........==.................B..............",
+      "................s.....................A.........==.................B..............",
       "...............===....==..............A.......==...................B..............",
-      "......@.&...e.....................1...A.e.1.F......................B...2....e..Z..",
+      "......@.&...e...............s.....1...A.e.1.F..K...................B...2....e..Z..",
       "##########~~~~~~~~~~~#########...############~~~~~~~~~~~####...###################",
       "##############################...###########################...###################",
     ],
@@ -500,8 +565,8 @@ const SFX = {
 let state = 'title';                 // title | dialog | wait | play | end
 let levelIdx = 0, levelSeq = 0, lvl = null, chars = [], active = 0;
 let cam = { x: 0 }, time = 0, particles = [], confetti = [];
-let toastTimer = 0, hintCooldown = 0, dlg = null;
-const input = { left: false, right: false, jumpHeld: false, jumpPressed: false };
+let toastTimer = 0, hintCooldown = 0, dlg = null, choice = null, mgState = null;
+const input = { left: false, right: false, jumpHeld: false, jumpPressed: false, actPressed: false };
 const NET = { role: 'solo', conn: null, peer: null, sendT: 0, worldT: 0, stateT: 0 };
 const isAuth = () => NET.role !== 'client';
 const meIdx = () => NET.role === 'solo' ? active : NET.role === 'host' ? 0 : 1;
@@ -512,13 +577,21 @@ function save(i) { try { localStorage.setItem('lebensreise-level', i); } catch (
 function parseLevel(def) {
   const h = def.map.length, w = Math.max(...def.map.map(r => r.length));
   const L = { def, w, h, tiles: [], items: [], plates: [], gates: [], enemies: [], spawns: {}, goal: null, checkpoints: [],
-    gateOpen: {}, total: 0, got: 0, boss: null, shots: [], bossDown: false };
-  let n = 0;
+    gateOpen: {}, gateLock: {}, total: 0, got: 0, boss: null, shots: [], bossDown: false,
+    loose: [], stations: [], movers: [], npcs: [], ball: null, keeper: null, score: 0, carry: [null, null], clock: 0 };
+  let n = 0, ns = 0, nn = 0;
   for (let y = 0; y < h; y++) {
     const row = def.map[y].padEnd(w, '.'), out = [];
     for (let x = 0; x < w; x++) {
       const ch = row[x]; let t = '.';
-      if ('#=~L'.includes(ch)) t = ch;
+      if ('#=~LwH'.includes(ch)) t = ch;
+      if (ch === 'H') L.stations.push({ type: 'H', x, y, items: [] });
+      else if (ch === 's') L.loose.push({ kind: def.carry[ns++ % def.carry.length], x: x * T + 1, y: y * T + 2, ox: x * T + 1, oy: y * T + 2 });
+      else if (ch === 'S' || ch === 'K') L.stations.push({ type: ch, x, y, count: 0, done: false });
+      else if (ch === 'k') L.movers.push({ sx: x * T, x: x * T, px: x * T, y: y * T + 8, w: 16, h: 8, ph: (x * 0.37) % 6.28 });
+      else if (ch === 'n') L.npcs.push({ x: x * T + 3, y: y * T, look: nn++ % def.npcs.looks.length, cd: {}, face: -1 });
+      else if (ch === 'o') L.ball = { x: x * T + 5, y: y * T + 5, w: 6, h: 6, vx: 0, vy: 0, sx: x * T + 5, sy: y * T + 5, reset: 0, grounded: false };
+      else if (ch === 'g') L.keeper = { x: x * T + 3, y: y * T, w: 10, h: 16, vx: 0, vy: 0, minX: (x - 3) * T, maxX: (x + 1) * T, jumpT: 1, onGround: false };
       else if (ch === 'c') { L.items.push({ type: 'c', x, y, v: n++ % Math.max(1, def.items.length), taken: false }); L.total++; }
       else if (ch === 'v') L.items.push({ type: 'v', x, y, taken: false, back: 0 });
       else if (ch === '*') L.items.push({ type: '*', x, y, taken: false });
@@ -526,8 +599,8 @@ function parseLevel(def) {
       else if (ch === '&') L.spawns.partner = { x, y };
       else if (ch === 'Z') L.goal = { x, y };
       else if (ch === 'F') L.checkpoints.push({ x, y, on: false });
-      else if (ch === 'e') L.enemies.push({ x: x * T + 2, y: y * T + (def.enemy && def.enemy.look ? 0 : 4), sx: x * T + 2, sy: y * T, vx: -(def.enemy ? def.enemy.speed : 20), alive: true, t: Math.random() * 6 });
-      else if (ch === 'P') L.boss = { x: x * T, y: (y + 1) * T - 24, w: 14, h: 24, hp: def.boss.hp, vx: -40, inv: 0, timer: 1.5 };
+      else if (ch === 'e') L.enemies.push({ ex: 0, x: x * T + 2, y: y * T + (def.enemy && def.enemy.look ? 0 : 4), sx: x * T + 2, sy: y * T, vx: -(def.enemy ? def.enemy.speed : 20), alive: true, t: Math.random() * 6 });
+      else if (ch === 'P') L.boss = { x: x * T, y: (y + 1) * T - 24, w: 14, h: 24, phase: 0, hp: def.boss.phases[0].hp, vx: -40, inv: 0, timer: 1.5, rainT: 2 };
       else if (PLATE_TO_GATE[ch]) L.plates.push({ x, y, group: PLATE_TO_GATE[ch], pressed: false });
       else if (GROUP_COLORS[ch]) { t = ch; L.gates.push({ x, y, group: ch }); L.gateOpen[ch] = false; }
       out.push(t);
@@ -542,7 +615,7 @@ function makeChar(kind, sp, look, name) {
   const kid = look.size === 'kid';
   return { kind, name, look, spr: charSprites(look), w: kid ? 8 : 10, h: kid ? 12 : 16, ox: kid ? -2 : -1,
     x: sp.x * T + 3, y: (sp.y + 1) * T - (kid ? 12 : 16), vx: 0, vy: 0, onGround: false, coyote: 0, jumpBuf: 0, jumps: 0,
-    canDouble: kind === 'hero', facing: 1, anim: 0, inv: 0, pegel: 0, prevY: 0,
+    canDouble: kind === 'hero', facing: 1, anim: 0, inv: 0, pegel: 0, prevY: 0, ride: null,
     spawn: null, tx: null, ty: null };
 }
 function respawnPoint(c) { return c.spawn; }
@@ -553,7 +626,8 @@ function loadLevel(i) {
   chars = [makeChar('hero', lvl.spawns.hero, def.hero, CONFIG.heroName), makeChar('partner', lvl.spawns.partner || lvl.spawns.hero, def.partner.look, def.partner.name)];
   chars.forEach(c => c.spawn = { x: c.x, y: c.y });
   if (NET.role === 'solo') active = 0;
-  particles = []; confetti = [];
+  particles = []; confetti = []; closeChoice(); closeMinigame();
+  document.body.classList.toggle('act-on', !!(def.carry || def.ball || def.station));
   cam.x = clampCam(chars[meIdx()].x + 5 - W / 2);
   updateHud();
 }
@@ -566,7 +640,8 @@ function startLevel(i) {                         // nur Host / Solo
 function setState(s) {
   state = s;
   document.body.classList.toggle('playing', s === 'play');
-  input.left = input.right = input.jumpHeld = input.jumpPressed = false;
+  input.left = input.right = input.jumpHeld = input.jumpPressed = input.actPressed = false;
+  if (s !== 'play') { closeChoice(); closeMinigame(); }
   document.querySelectorAll('.down').forEach(e => e.classList.remove('down'));
   if (s !== 'dialog') { $('dialog').classList.remove('show'); $('tapcatch').classList.remove('show'); }
 }
@@ -577,9 +652,9 @@ function solidAt(tx, ty, who) {
   if (tx < 0 || tx >= lvl.w) return true;
   if (ty < 0 || ty >= lvl.h) return false;
   const t = lvl.tiles[ty][tx];
-  if (t === '#' || t === '=' || t === '~') return true;
+  if (t === '#' || t === '=' || t === '~' || t === 'H') return true;
   if (t === 'L') return who !== 'hero';
-  if (GROUP_COLORS[t]) return who === 'enemy' ? true : !lvl.gateOpen[t];
+  if (GROUP_COLORS[t]) return (who === 'enemy' || who === 'ball') ? true : !lvl.gateOpen[t];
   return false;
 }
 const overlap = (c, x, y, w, h) => c.x < x + w && c.x + c.w > x && c.y < y + h && c.y + c.h > y;
@@ -603,6 +678,9 @@ function moveY(c, dt, who) {
   if (c.vy > 0) {
     const ty = Math.floor((c.y + c.h) / T);
     for (let tx = left; tx <= right; tx++) if (solidAt(tx, ty, who)) { c.y = ty * T - c.h; c.vy = 0; c.onGround = true; break; }
+    if (!c.onGround && who !== 'enemy') for (const m of lvl.movers) {          // auf Krabben stehen
+      if (c.x < m.x + m.w && c.x + c.w > m.x && prevBottom <= m.y + 2 && c.y + c.h >= m.y) { c.y = m.y - c.h; c.vy = 0; c.onGround = true; c.ride = m; break; }
+    }
     if (!c.onGround && who !== 'enemy') for (const o of chars) {           // Räuberleiter: auf dem Kopf der anderen stehen
       if (o === c) continue;
       if (c.x < o.x + o.w - 1 && c.x + c.w > o.x + 1 && prevBottom <= o.y + 1 && c.y + c.h >= o.y) {
@@ -621,8 +699,10 @@ function update(dt) {
   if (hintCooldown > 0) hintCooldown -= dt;
   updateParticles(dt);
   netTick(dt);
-  if (state !== 'play') { input.jumpPressed = false; return; }
+  if (state !== 'play') { input.jumpPressed = false; input.actPressed = false; return; }
   const def = LEVELS[levelIdx];
+  lvl.clock += dt;
+  if (def.movers) for (const m of lvl.movers) { m.px = m.x; m.x = m.sx + Math.sin(lvl.clock * def.movers.speed + m.ph) * def.movers.range * T; }
 
   if (isAuth()) updateWorld(dt, def);
 
@@ -636,17 +716,19 @@ function update(dt) {
       return;
     }
     const me = i === meIdx();
+    const frozen = me && (choice || mgState);
     if (c.inv > 0) c.inv -= dt;
+    if (c.ride) { c.x += c.ride.x - c.ride.px; c.ride = null; }
     // Untergrund (Eis?)
     const under = tileAt(Math.floor((c.x + c.w / 2) / T), Math.floor((c.y + c.h + 1) / T));
     const ice = c.onGround && under === '~';
-    let dir = me ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
+    let dir = me && !frozen ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
     const acc = PHYS.accel * (ice ? 0.35 : 1), fr = PHYS.friction * (ice ? 0.08 : 1);
     if (dir) { c.vx += dir * acc * dt; c.vx = Math.max(-PHYS.speed, Math.min(PHYS.speed, c.vx)); c.facing = dir; }
     else { const f = fr * dt; c.vx = Math.abs(c.vx) <= f ? 0 : c.vx - Math.sign(c.vx) * f; }
     if (def.pegel && c.pegel >= 3) c.vx += Math.sin(time * 2.3 + i) * 140 * dt;      // schwankt ein bisschen
 
-    if (me && input.jumpPressed) c.jumpBuf = PHYS.buffer;
+    if (me && input.jumpPressed && !frozen) c.jumpBuf = PHYS.buffer;
     if (c.jumpBuf > 0) {
       c.jumpBuf -= dt;
       if (c.onGround || c.coyote > 0) { c.vy = -PHYS.jump; c.jumps = 1; c.coyote = 0; c.jumpBuf = 0; SFX.jump(); }
@@ -666,6 +748,9 @@ function update(dt) {
       if (tileAt(tx, ty) === 'L' && dir) hint('Nur für den Chemie-LK! 🧪');
     }
     if (c.y > lvl.h * T + 40) hurt(c, 'Uups!');
+    if (tileAt(Math.floor((c.x + c.w / 2) / T), Math.floor((c.y + c.h - 3) / T)) === 'w') hurt(c, 'Platsch! 🌊');
+    if (me && input.actPressed && !frozen) { if (isAuth()) doAction(i); else netSend({ t: 'act' }); }
+    if (me && def.npcs && !frozen) npcCheck(c, i);
 
     // Checkpoints
     for (const cp of lvl.checkpoints) if (overlap(c, cp.x * T, cp.y * T - 16, T, 32)) {
@@ -682,6 +767,9 @@ function update(dt) {
       if (!e.alive) return;
       const box = enemyBox(e);
       if (!overlap(c, box.x, box.y, box.w, box.h)) return;
+      const ed = def.enemy;
+      if (ed.harmless) { if (c.inv <= 0) { c.vx = Math.sign(c.x - box.x || 1) * 170; c.vy = -150; c.inv = 0.3; SFX.stomp(); } return; }
+      if (ed.drink) { if (c.inv <= 0) { c.inv = 1.3; drink(c, 'Shot erwischt! 🥃'); } return; }
       if (c.vy > 0 && c.prevY + c.h <= box.y + 6) {
         c.vy = -230; SFX.stomp(); puff(box.x + box.w / 2, box.y, '#ffffff', 10);
         e.alive = false; if (!isAuth()) netSend({ t: 'stomp', j });
@@ -697,9 +785,10 @@ function update(dt) {
     }
     for (const s of lvl.shots) if (c.inv <= 0 && overlap(c, s.x - 4, s.y - 4, 8, 8)) hurt(c, 'Von einer Formel getroffen!');
   });
-  input.jumpPressed = false;
+  input.jumpPressed = false; input.actPressed = false;
 
   const m = chars[meIdx()];
+  $('act').classList.toggle('ready', canAct(meIdx()));
   cam.x += (clampCam(m.x + m.w / 2 - W / 2) - cam.x) * Math.min(1, dt * 6);
 }
 
@@ -714,7 +803,7 @@ function updateWorld(dt, def) {
   for (const g of Object.keys(lvl.gateOpen)) {
     const pressed = lvl.plates.some(p => p.group === g && p.pressed);
     const occupied = lvl.gates.some(t => t.group === g && chars.some(c => overlap(c, t.x * T, t.y * T, T, T)));
-    const open = pressed || (lvl.gateOpen[g] && occupied);
+    const open = pressed || !!lvl.gateLock[g] || (lvl.gateOpen[g] && occupied);
     if (open !== lvl.gateOpen[g]) SFX.gate();
     lvl.gateOpen[g] = open;
   }
@@ -733,23 +822,35 @@ function updateWorld(dt, def) {
       const hit = moveX(tmp, dt, 'enemy');
       const front = e.vx > 0 ? tmp.x + box.w + 1 : tmp.x - 1;
       const noGround = !solidAt(Math.floor(front / T), Math.floor((e.y + box.h + 2) / T), 'enemy');
-      if (hit || noGround) e.vx = -e.vx; else e.x = tmp.x;
+      const far = ed.patrol && Math.abs(tmp.x - e.sx) > ed.patrol * T && Math.sign(tmp.x - e.sx) === Math.sign(e.vx);
+      if (hit || noGround || far) e.vx = -e.vx; else e.x = tmp.x;
     }
   });
+  // lose Gegenstände fallen auf den Boden
+  for (const l of lvl.loose) {
+    if (!solidAt(Math.floor((l.x + 7) / T), Math.floor((l.y + 14) / T), 'ball')) l.y += 160 * dt;
+    if (l.y > lvl.h * T || tileAt(Math.floor((l.x + 7) / T), Math.floor((l.y + 10) / T)) === 'w') { l.x = l.ox; l.y = l.oy; }
+  }
+  if (lvl.ball) updateBall(dt, def);
   // Boss
   const b = lvl.boss;
   if (b && b.hp > 0) {
     if (b.inv > 0) b.inv -= dt;
-    const speed = 40 + (def.boss.hp - b.hp) * 22;
+    const ph = def.boss.phases[b.phase], speed = 45 + b.phase * 35 + (ph.hp - b.hp) * 18;
     b.vx = Math.sign(b.vx || -1) * speed; b.x += b.vx * dt;
     if (b.x < def.boss.from * T) { b.x = def.boss.from * T; b.vx = speed; }
     if (b.x > def.boss.to * T - b.w) { b.x = def.boss.to * T - b.w; b.vx = -speed; }
     b.timer -= dt;
     if (b.timer <= 0) {
-      b.timer = 1.7 - (def.boss.hp - b.hp) * 0.35;
+      b.timer = 1.6 - b.phase * 0.45 - (ph.hp - b.hp) * 0.2;
       const tgt = chars.reduce((a, c) => Math.abs(c.x - b.x) < Math.abs(a.x - b.x) ? c : a);
       const dir = Math.sign(tgt.x - b.x) || 1;
       lvl.shots.push({ x: b.x + 7, y: b.y + 8, vx: dir * (70 + Math.random() * 50), vy: -150 - Math.random() * 80, g: Math.floor(Math.random() * 6), life: 3 });
+    }
+    if (ph.rain && (b.rainT -= dt) <= 0) {                     // IngMa B: Integral-Regen
+      b.rainT = 0.9;
+      const tgt = chars[Math.floor(Math.random() * chars.length)];
+      lvl.shots.push({ x: tgt.x + (Math.random() - .5) * 90, y: -6, vx: 0, vy: 30, g: Math.floor(Math.random() * 6), life: 4 });
     }
   }
   lvl.shots = lvl.shots.filter(s => {
@@ -762,7 +863,9 @@ function updateWorld(dt, def) {
     const atGoal = chars.filter(c => overlap(c, gx, gy, gw, gh));
     if (atGoal.length) {
       const missing = lvl.total - lvl.got;
-      if (missing > 0) hint(`Noch ${missing} ${def.items[0] || ''} fehlen!`);
+      const openStation = lvl.stations.find(s => s.type !== 'H' && !s.done);
+      if (def.goalNeedsStation && openStation) hint(`Erst ${def.station.label} fertig machen!`);
+      else if (missing > 0) hint(`Noch ${missing} ${def.items[0] || ''} fehlen!`);
       else if (atGoal.length < chars.length) hint(`Wartet aufeinander – beide zum Ziel!`);
       else levelComplete();
     }
@@ -775,19 +878,165 @@ function pickup(c, it, j) {
   if (it.type === 'v') {
     it.back = 10; c.pegel = Math.max(0, c.pegel - 2); SFX.water(); puff(it.x * T + 8, it.y * T + 8, '#7bdff2', 10);
     toast('💧 Wasser – Pegel sinkt');
-  } else if (it.type === '*') { SFX.gift(); puff(it.x * T + 8, it.y * T + 8, '#ff5d8f', 20); toast('🎁 Bonus gefunden!'); }
+  } else if (it.type === '*') { SFX.gift(); puff(it.x * T + 8, it.y * T + 8, '#ff5d8f', 20); toast(`${def.bonus || '🎁'} Bonus gefunden!`); }
   else {
     SFX.coin(); puff(it.x * T + 8, it.y * T + 8, '#ffd166', 12);
     if (isAuth()) lvl.got++;
-    if (def.pegel) {
-      c.pegel++;
-      if (c.pegel >= 4) { c.pegel = 1; filmriss(c); }
-      else if (c.pegel === 3) toast('🥴 Uff … jetzt lieber Wasser!');
-    }
   }
   if (!isAuth()) netSend({ t: 'take', j });
   updateHud();
 }
+
+/* ---------- Pegel (Party) ---------- */
+function drink(c, msg) {
+  c.pegel++; SFX.hurt();
+  if (c.pegel >= 4) { c.pegel = 1; filmriss(c); }
+  else toast(c.pegel === 3 ? '🥴 Uff … jetzt dringend Wasser!' : msg);
+  updateHud();
+}
+function groupDrink() { if (isAuth()) { lvl.got++; updateHud(); } else netSend({ t: 'ja' }); }
+
+/* ---------- Tragen, Stationen, Aktion (✋) ---------- */
+const center = o => [o.x + (o.w || 14) / 2, o.y + (o.h || 14) / 2];
+const dist = (a, b) => { const [ax, ay] = center(a), [bx, by] = center(b); return Math.hypot(ax - bx, ay - by); };
+const stBox = s => ({ x: s.x * T, y: s.y * T, w: T, h: T });
+function nearStation(c, types) { return lvl.stations.find(s => types.includes(s.type) && dist(c, stBox(s)) < 26); }
+function nearLoose(c) { let best = null, bd = 20; lvl.loose.forEach((l, j) => { const d = dist(c, { x: l.x, y: l.y, w: 14, h: 14 }); if (d < bd) { bd = d; best = j; } }); return best; }
+function canAct(i) {
+  const def = LEVELS[levelIdx], c = chars[i];
+  if (!def.carry && !def.ball && !def.station) return false;
+  if (lvl.ball) return dist(c, lvl.ball) < 22;
+  if (lvl.carry[i]) return !!nearStation(c, ['H', 'S', 'K']);
+  if (nearLoose(c) !== null) return true;
+  const h = nearStation(c, ['H']); if (h && h.items.length) return true;
+  const k = nearStation(c, ['S', 'K']); return !!(k && !k.done && k.count >= def.station.need && def.station.minigame);
+}
+function doAction(i) {                                       // läuft beim Host / Solo
+  const def = LEVELS[levelIdx], c = chars[i];
+  if (lvl.ball) { shoot(c, i); return; }
+  const carry = lvl.carry[i];
+  if (carry) {
+    const st = nearStation(c, ['H', 'S', 'K']);
+    if (st && st.type === 'H') { st.items.push(carry); lvl.carry[i] = null; SFX.swap(); return; }
+    if (st && !st.done && st.count < def.station.need) {
+      st.count++; lvl.carry[i] = null; SFX.coin(); puff(st.x * T + 8, st.y * T + 4, '#ffd166', 14);
+      if (st.count >= def.station.need) {
+        if (!def.station.minigame) stationDone(lvlStationIdx(st));
+        else toast(`Alles da! ✋ am ${def.station.label} drücken`);
+      } else toast(`${def.station.icon} ${def.station.label}: ${st.count}/${def.station.need}`);
+      updateHud(); return;
+    }
+    lvl.loose.push({ kind: carry, x: c.x + c.w / 2 - 7 + c.facing * 8, y: c.y + c.h - 14, ox: c.spawn.x, oy: c.spawn.y });
+    lvl.carry[i] = null; return;
+  }
+  const j = nearLoose(c);
+  if (j !== null) { lvl.carry[i] = lvl.loose[j].kind; lvl.loose.splice(j, 1); SFX.jump(); return; }
+  const h = nearStation(c, ['H']);
+  if (h && h.items.length) { lvl.carry[i] = h.items.shift(); SFX.jump(); return; }
+  const k = nearStation(c, ['S', 'K']);
+  if (k && !k.done && k.count >= def.station.need && def.station.minigame) {
+    if (def.station.needItems && lvl.got < lvl.total) { toast(`Erst alle ${def.items[0]} im Labor einsammeln!`); return; }
+    const s = lvlStationIdx(k);
+    if (NET.role === 'host' && i === 1) netSend({ t: 'mg', s }); else openMinigame(s);
+  }
+}
+function lvlStationIdx(st) { return lvl.stations.indexOf(st); }
+function stationDone(s) {
+  const st = lvl.stations[s], def = LEVELS[levelIdx]; if (!st || st.done) return;
+  st.done = true; SFX.win(); toast(def.station.doneText);
+  if (def.station.opens) lvl.gateLock[def.station.opens] = true;
+  for (let i = 0; i < 30; i++) puff(st.x * T + 8, st.y * T, ['#ffd166', '#ff5d8f', '#2ec4b6', '#fff'][i % 4], 1);
+  updateHud();
+}
+
+/* ---------- Hockey ---------- */
+function shoot(c, i) {
+  const b = lvl.ball; if (!b || b.reset > 0 || dist(c, b) > 24) return;
+  // am Boden: flacher Schuss · im Sprung: hoher Lupfer über die Torhüterin
+  b.vx = c.facing * (c.onGround ? 340 : 290); b.vy = c.onGround ? -110 : -150; b.x += c.facing * 3; SFX.stomp(); b.last = i;
+}
+function updateBall(dt, def) {
+  const b = lvl.ball, kp = lvl.keeper;
+  if (b.reset > 0) { if ((b.reset -= dt) <= 0) { b.x = b.sx; b.y = b.sy; b.vx = b.vy = 0; } return; }
+  const hitT = () => { for (let tx = Math.floor(b.x / T); tx <= Math.floor((b.x + b.w - .01) / T); tx++) for (let ty = Math.floor(b.y / T); ty <= Math.floor((b.y + b.h - .01) / T); ty++) if (solidAt(tx, ty, 'ball')) return true; return false; };
+  b.vy = Math.min(500, b.vy + 700 * dt);
+  b.x += b.vx * dt; if (hitT()) { b.x -= b.vx * dt; b.vx = -b.vx * 0.6; }
+  b.y += b.vy * dt; b.grounded = false;
+  if (hitT()) { b.y -= b.vy * dt; if (b.vy > 0) { b.grounded = true; b.vy = b.vy > 90 ? -b.vy * 0.45 : 0; } else b.vy = -b.vy * 0.3; }
+  if (b.grounded) b.vx *= Math.max(0, 1 - 2.2 * dt);
+  chars.forEach((c, i) => { if (overlap(c, b.x, b.y, b.w, b.h)) { const dir = Math.sign(b.x + 3 - (c.x + c.w / 2)) || c.facing; b.vx = c.vx * 1.25 + dir * 45; b.last = i; } });
+  lvl.enemies.forEach(e => { if (e.alive && overlap({ x: e.x, y: e.y, w: 10, h: 16 }, b.x, b.y, b.w, b.h) && b.vx > -120) { b.vx = -(170 + Math.random() * 90); b.vy = -110; } });
+  // Torhüterin: folgt dem Ball, springt ab und zu
+  if (kp) {
+    const mid = (kp.minX + kp.maxX) / 2, half = (kp.maxX - kp.minX) / 2;
+    const target = mid + Math.sin(lvl.clock * 1.1) * half * Math.sin(lvl.clock * 0.37 + 1);   // pendelt unberechenbar vor dem Tor
+    kp.vx = Math.max(-45, Math.min(45, (target - kp.x) * 2));
+    kp.jumpT -= dt;
+    if (kp.onGround && kp.jumpT <= 0 && b.vx > 150 && Math.abs(b.x - kp.x) < 70) { if (Math.random() < 0.45) kp.vy = -260; kp.jumpT = 1.4; }
+    kp.vy = Math.min(PHYS.maxFall, kp.vy + PHYS.gravity * dt);
+    moveX(kp, dt, 'enemy'); moveY(kp, dt, 'enemy');
+    if (overlap(kp, b.x, b.y, b.w, b.h) && b.vx > -150) { b.vx = -(200 + Math.random() * 80); b.vy = -150; hint('Gehalten! 🧤'); }
+  }
+  if (b.x > def.ball.goalCol * T && b.y > 9 * T - 2) {
+    lvl.score++; b.reset = 1.2; SFX.win();
+    toast(`TOR von ${chars[b.last || 0].name}! ${lvl.score}/${def.ball.need} 🏑`);
+    for (let i = 0; i < 30; i++) puff(b.x, b.y, ['#ffd166', '#fff', '#2ec4b6'][i % 3], 1);
+    updateHud();
+    if (lvl.score >= def.ball.need) setTimeout(() => { if (state === 'play') levelComplete(); }, 900);
+  }
+}
+
+/* ---------- Party-Gäste ---------- */
+function npcCheck(c, i) {
+  for (const n of lvl.npcs) {
+    if (Math.abs(n.x + 5 - (c.x + c.w / 2)) < 14 && Math.abs(n.y - c.y) < 12 && (n.cd[i] || 0) <= lvl.clock) { openChoice(n, i, false); return; }
+  }
+}
+function openChoice(n, i, pushy) {
+  const d = LEVELS[levelIdx].npcs, pick = a => a[Math.floor(Math.random() * a.length)];
+  choice = { n, i };
+  $('choice-who').textContent = 'Party-Gast';
+  $('choice-text').textContent = fmt(pushy ? pick(d.push) : pick(d.offers));
+  $('choice').classList.add('show');
+  input.left = input.right = false;
+}
+function closeChoice() { choice = null; $('choice').classList.remove('show'); }
+$('ch-yes').addEventListener('click', () => {
+  if (!choice) return; const { n, i } = choice, c = chars[i];
+  n.cd[i] = lvl.clock + 7; closeChoice();
+  groupDrink(); drink(c, 'Prost! 🍻 (+1 Drink für die Gruppe)');
+});
+$('ch-no').addEventListener('click', () => {
+  if (!choice) return; const { n, i } = choice;
+  if (!choice.pushed && Math.random() < 0.45) { openChoice(n, i, true); choice.pushed = true; return; }
+  n.cd[i] = lvl.clock + 7; closeChoice(); toast('Stark geblieben! 💪');
+});
+
+/* ---------- Timing-Minispiel (Brauen / Umrühren) ---------- */
+function openMinigame(s) {
+  const cfg = LEVELS[levelIdx].station.minigame;
+  mgState = { s, hits: 0, pos: 0, dir: 1, speed: 0.75, zone: [0, 0] };
+  $('mg-title').textContent = cfg.title; $('mg-text').textContent = cfg.text;
+  newZone(); $('mg').classList.add('show'); input.left = input.right = false;
+}
+function newZone() { const w = 0.24 - mgState.hits * 0.04, a = 0.1 + Math.random() * (0.8 - w); mgState.zone = [a, a + w];
+  $('mg-zone').style.left = (a * 100) + '%'; $('mg-zone').style.width = (w * 100) + '%'; $('mg-hits').textContent = '🟢'.repeat(mgState.hits) + '⚪'.repeat(3 - mgState.hits); }
+function closeMinigame() { mgState = null; $('mg').classList.remove('show'); }
+function mgTick(dt) {
+  if (!mgState) return;
+  mgState.pos += mgState.dir * mgState.speed * dt;
+  if (mgState.pos > 1) { mgState.pos = 1; mgState.dir = -1; } if (mgState.pos < 0) { mgState.pos = 0; mgState.dir = 1; }
+  $('mg-needle').style.left = (mgState.pos * 100) + '%';
+}
+$('mg-btn').addEventListener('pointerdown', e => {
+  e.preventDefault(); if (!mgState) return;
+  const m = mgState;
+  if (m.pos >= m.zone[0] && m.pos <= m.zone[1]) {
+    m.hits++; SFX.coin(); m.speed *= 1.3;
+    if (m.hits >= 3) { const s = m.s; closeMinigame(); if (isAuth()) stationDone(s); else netSend({ t: 'mgok', s }); return; }
+    newZone();
+  } else { m.hits = Math.max(0, m.hits - 1); SFX.hurt(); newZone(); const p = $('mg'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); }
+});
 
 function filmriss(c) {
   toast('Filmriss! 🥴'); $('flash').style.opacity = .85; setTimeout(() => $('flash').style.opacity = 0, 700);
@@ -800,7 +1049,14 @@ function hurt(c, msg) {
 }
 function hitBoss() {
   const b = lvl.boss; if (!b || b.inv > 0 || b.hp <= 0) return;
+  const phases = LEVELS[levelIdx].boss.phases;
   b.hp--; b.inv = 1.3; SFX.boss(); puff(b.x + 7, b.y, '#ffd166', 18);
+  if (b.hp <= 0 && b.phase < phases.length - 1) {              // Wutanfall -> nächste Phase
+    b.phase++; b.hp = phases[b.phase].hp; b.inv = 2.5; lvl.shots = []; b.timer = 2; updateHud();
+    for (let i = 0; i < 25; i++) puff(b.x + 7, b.y, '#e63946', 1);
+    startDialog('rage', () => { setState('play'); broadcastState(); });
+    return;
+  }
   if (b.hp <= 0) { lvl.bossDown = true; lvl.shots = []; toast('Prof. Langemann besiegt! 🎓'); for (let i = 0; i < 30; i++) puff(b.x + 7, b.y + 12, ['#ffd166', '#ff5d8f', '#fff'][i % 3], 1); }
   else toast(`Treffer! Noch ${b.hp}`);
   updateHud();
@@ -809,7 +1065,8 @@ function clampCam(x) { const max = lvl.w * T - W; return max <= 0 ? max / 2 : Ma
 
 function levelComplete() {
   SFX.win(); setState('wait'); broadcastState();
-  for (let i = 0; i < 40; i++) puff(lvl.goal.x * T + 8, lvl.goal.y * T, ['#ffd166', '#ff5d8f', '#2ec4b6', '#fff'][i % 4], 1);
+  const gp = lvl.goal ? [lvl.goal.x * T + 8, lvl.goal.y * T] : [chars[0].x, chars[0].y];
+  for (let i = 0; i < 40; i++) puff(gp[0], gp[1], ['#ffd166', '#ff5d8f', '#2ec4b6', '#fff'][i % 4], 1);
   setTimeout(() => startDialog('outro', () => {
     if (levelIdx + 1 < LEVELS.length) startLevel(levelIdx + 1); else showEnd();
   }), 900);
@@ -938,6 +1195,15 @@ function render() {
       g.fillStyle = th.ice || '#bdf0ff'; g.fillRect(px, py, T, T);
       g.fillStyle = '#ffffff'; g.fillRect(px + 2, py + 2, 5, 1); g.fillRect(px + 9, py + 6, 3, 1);
       g.fillStyle = '#8fd8f0'; g.fillRect(px, py + T - 2, T, 2);
+    } else if (t === 'w') {
+      const top = y === 0 || lvl.tiles[y - 1][x] !== 'w';
+      g.fillStyle = 'rgba(30,120,200,.85)'; g.fillRect(px, py, T, T);
+      if (top) { g.fillStyle = '#8fd3ff'; for (let k = 0; k < T; k += 2) g.fillRect(px + k, py + Math.round(Math.sin((px + k) * .25 + time * 3) * 1.2), 2, 2); }
+    } else if (t === 'H') {
+      g.fillStyle = th.body; g.fillRect(px, py, T, T);
+      g.fillStyle = '#3a2a1e'; g.fillRect(px + 1, py + 2, T - 2, T - 4);
+      g.fillStyle = '#9fd3ff'; g.fillRect(px + 2, py + 3, T - 4, 5);
+      g.fillStyle = '#c49a6c'; g.fillRect(px, py + T - 4, T, 3);
     } else if (t === 'L') {
       g.globalAlpha = .75;
       for (let k = 0; k < 4; k++) { g.fillStyle = (k + y) % 2 ? '#222' : '#f4d35e'; g.fillRect(px + 2, py + k * 4, 12, 4); }
@@ -960,13 +1226,50 @@ function render() {
     g.fillStyle = '#ddd'; g.fillRect(px, py - 10, 2, 26);
     g.fillStyle = cp.on ? '#5ec26a' : '#e63946'; g.fillRect(px + 2, py - 10 + (cp.on ? 0 : 0), 8, 6);
   }
+  for (const m of lvl.movers) {
+    g.drawImage(emo(def.movers.emoji, 15, 16), Math.round(m.x), Math.round(m.y) - 5);
+  }
+  for (const st of lvl.stations) {
+    const px = st.x * T, py = st.y * T;
+    if (st.type === 'H') { st.items.forEach((k, n) => g.drawImage(emo(k, 9, 12), px + 2 + (n % 2) * 4 - 4, py - 10 - Math.floor(n / 2) * 7)); continue; }
+    const need = def.station.need, p = st.count / need;
+    if (st.type === 'S') {
+      if (st.done) g.drawImage(emo('🏰', 28, 32), px - 8, py - 16);
+      else {
+        g.fillStyle = '#e2c27a'; const w = 6 + Math.round(p * 20), h = 2 + Math.round(p * 12);
+        g.fillRect(px + 8 - w / 2, py + T - h, w, h); g.fillStyle = '#f7e3a8'; g.fillRect(px + 8 - w / 2, py + T - h, w, 2);
+        g.fillStyle = '#ffffff'; g.fillRect(px + 7, py - 6, 1, 8); g.fillStyle = '#e63946'; g.fillRect(px + 8, py - 6, 5, 3);
+      }
+    } else {
+      g.drawImage(emo(def.station.icon, 20, 24), px - 4, py - 8);
+      if (st.done && Math.floor(time * 4) % 2) { g.fillStyle = '#ffd166'; g.fillRect(px + 2, py - 10, 2, 2); g.fillRect(px + 12, py - 6, 2, 2); }
+    }
+    if (!st.done) { g.fillStyle = 'rgba(20,12,40,.75)'; g.fillRect(px - 2, py - 20, 20, 8); g.fillStyle = '#5ec26a'; g.fillRect(px - 1, py - 19, Math.round(18 * Math.min(1, p)), 6); }
+  }
+  for (const l of lvl.loose) g.drawImage(emo(l.kind), Math.round(l.x) - 1, Math.round(l.y) - 2);
+  if (lvl.ball && lvl.ball.reset <= 0) {
+    const b = lvl.ball; g.fillStyle = '#222'; g.fillRect(Math.round(b.x) - 1, Math.round(b.y), b.w + 2, b.h); g.fillRect(Math.round(b.x), Math.round(b.y) - 1, b.w, b.h + 2);
+    g.fillStyle = '#ffffff'; g.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+  }
+  if (def.ball) {                                         // Tor zeichnen
+    const gx = def.ball.goalCol * T;
+    g.fillStyle = 'rgba(255,255,255,.25)'; for (let k = 0; k < 3 * T; k += 4) g.fillRect(gx + k, 9 * T, 1, 3 * T); for (let k = 0; k < 3 * T; k += 4) g.fillRect(gx, 9 * T + k, 3 * T, 1);
+    g.fillStyle = '#ffffff'; g.fillRect(gx, 9 * T, 2, 3 * T);
+  }
+  if (lvl.keeper) { const k = lvl.keeper; def._kspr = def._kspr || charSprites(def.keeper); g.save(); g.translate(Math.round(k.x) + 11, Math.round(k.y)); g.scale(-1, 1); g.drawImage(def._kspr[0], 0, 0); g.restore(); }
+  if (def.npcs) lvl.npcs.forEach((n, j) => {
+    def._nspr = def._nspr || def.npcs.looks.map(l => charSprites(l));
+    const me = chars[meIdx()], face = me.x < n.x ? -1 : 1, spr = def._nspr[n.look][0];
+    if (face < 0) { g.save(); g.translate(n.x - 1 + 12, n.y); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore(); } else g.drawImage(spr, n.x - 1, n.y);
+    if ((n.cd[meIdx()] || 0) <= lvl.clock) g.drawImage(emo('🍻', 10, 12), n.x - 1, n.y - 13 + Math.round(Math.sin(time * 4 + j) * 1.5));
+  });
   for (const it of lvl.items) {
     if (it.taken) continue;
     const bob = Math.round(Math.sin(time * 3 + it.x) * 1.5), px = it.x * T, py = it.y * T + bob;
-    const ch = it.type === 'c' ? def.items[it.v] : it.type === 'v' ? '💧' : '🎁';
+    const ch = it.type === 'c' ? def.items[it.v] : it.type === 'v' ? '💧' : (def.bonus || '🎁');
     g.drawImage(emo(ch), px, py);
   }
-  if (lvl.goal && (!lvl.boss || lvl.bossDown)) {
+  if (lvl.goal && def.goal && (!lvl.boss || lvl.bossDown)) {
     const px = lvl.goal.x * T - 8, py = lvl.goal.y * T - 16 + Math.round(Math.sin(time * 2) * 1);
     g.drawImage(emo(def.goal, 24, 32), px, py);
   }
@@ -998,7 +1301,8 @@ function render() {
     if (def.pegel && c.pegel >= 3) sx += Math.round(Math.sin(time * 5) * 1.5);
     if (c.facing < 0) { g.save(); g.translate(sx + 12, sy); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore(); }
     else g.drawImage(spr, sx, sy);
-    if (i === me && state === 'play') {
+    if (lvl.carry[i]) g.drawImage(emo(lvl.carry[i], 11, 14), sx - 1, sy - 13);
+    if (i === me && state === 'play' && !lvl.carry[i]) {
       const ay = sy - 7 + Math.round(Math.sin(time * 6)), ax = sx + 3;
       g.fillStyle = '#ffffff'; g.fillRect(ax, ay, 6, 2); g.fillRect(ax + 1, ay + 2, 4, 1); g.fillRect(ax + 2, ay + 3, 2, 1);
     }
@@ -1023,9 +1327,12 @@ function resize() {
 function updateHud() {
   if (!lvl) return;
   const d = LEVELS[levelIdx], me = chars[meIdx()];
-  let q = `${d.chapter}: ${d.name}<small>${d.goalText}`;
+  let q = `${d.chapter}: ${d.name}<small>${fmt(d.goalText)}`;
   if (lvl.total) q += ` · ${d.items[0]} ${Math.min(lvl.got, lvl.total)}/${lvl.total}`;
-  if (lvl.boss) q += ` · ${d.boss.name}: ${'❤️'.repeat(Math.max(0, lvl.boss.hp)) || '✔️'}`;
+  if (lvl.boss) q += ` · ${d.boss.phases[lvl.boss.phase].label}: ${'❤️'.repeat(Math.max(0, lvl.boss.hp)) || '✔️'}`;
+  const st = lvl.stations.find(s => s.type !== 'H');
+  if (st) q += ` · ${d.station.icon} ${d.station.label} ${st.done ? '✔️' : st.count + '/' + d.station.need}`;
+  if (d.ball) q += ` · Tore ${lvl.score}/${d.ball.need}`;
   $('hud-left').innerHTML = q + '</small>';
   let r = `${NET.role === 'solo' ? 'Du steuerst' : 'Du spielst'}: ${me.name}`;
   if (d.pegel) r += `<small>Pegel: ${'🍹'.repeat(me.pegel)}${'▫️'.repeat(Math.max(0, 3 - me.pegel))}</small>`;
@@ -1094,7 +1401,11 @@ function netTick(dt) {
         en: lvl.enemies.map(e => [Math.round(e.x), Math.round(e.y), e.alive ? 1 : 0, Math.sign(e.vx)]),
         b: lvl.boss ? [Math.round(lvl.boss.x), Math.round(lvl.boss.y), lvl.boss.hp, lvl.boss.inv > 0 ? 1 : 0, Math.sign(lvl.boss.vx)] : null,
         bd: lvl.bossDown, sh: lvl.shots.map(s => [Math.round(s.x), Math.round(s.y), s.g]),
-        pl: lvl.plates.map(p => p.pressed ? 1 : 0).join('') });
+        pl: lvl.plates.map(p => p.pressed ? 1 : 0).join(''), gl: lvl.gateLock, ck: lvl.clock, ca: lvl.carry,
+        lo: lvl.loose.map(l => [Math.round(l.x), Math.round(l.y), l.kind]),
+        stn: lvl.stations.map(s => [s.count || 0, s.done ? 1 : 0, (s.items || []).join(',')]),
+        bl: lvl.ball ? [Math.round(lvl.ball.x), Math.round(lvl.ball.y), lvl.ball.reset > 0 ? 1 : 0] : null, sc: lvl.score,
+        kp: lvl.keeper ? [Math.round(lvl.keeper.x), Math.round(lvl.keeper.y)] : null, bp: lvl.boss ? lvl.boss.phase : 0 });
     }
   }
 }
@@ -1111,12 +1422,16 @@ function onNet(m) {
     if (m.t === 'take') { const it = lvl.items[m.j]; if (it && !it.taken) { it.taken = true; if (it.type === 'c') lvl.got++; if (it.type === 'v') it.back = 10; updateHud(); } }
     else if (m.t === 'stomp') { const e = lvl.enemies[m.j]; if (e) e.alive = false; }
     else if (m.t === 'boss') hitBoss();
+    else if (m.t === 'act') { if (state === 'play') doAction(1); }
+    else if (m.t === 'mgok') stationDone(m.s);
+    else if (m.t === 'ja') { lvl.got++; updateHud(); }
     else if (m.t === 'adv') { if (state === 'dialog') advanceDialog(); }
     else if (m.t === 'again') { $('end').classList.remove('show'); startLevel(0); }
     else if (m.t === 'hello') broadcastState();
   } else {
     if (m.t === 's') applyHostState(m);
     else if (m.t === 'w' && m.seq === levelSeq && lvl) applyWorld(m);
+    else if (m.t === 'mg' && state === 'play') openMinigame(m.s);
   }
 }
 function applyHostState(m) {
@@ -1136,6 +1451,19 @@ function applyWorld(m) {
   if (m.bd && !lvl.bossDown) { lvl.bossDown = true; toast('Prof. Langemann besiegt! 🎓'); }
   lvl.shots = m.sh.map(s => ({ x: s[0], y: s[1], g: s[2] }));
   m.pl.split('').forEach((v, j) => { if (lvl.plates[j]) lvl.plates[j].pressed = v === '1'; });
+  const def = LEVELS[levelIdx];
+  lvl.gateLock = m.gl || {};
+  if (Math.abs(m.ck - lvl.clock) > 0.15) lvl.clock = m.ck;
+  lvl.carry = m.ca;
+  lvl.loose = m.lo.map(a => ({ x: a[0], y: a[1], kind: a[2] }));
+  m.stn.forEach((a, j) => { const s = lvl.stations[j]; if (!s) return;
+    if (a[1] && !s.done && def.station) { toast(def.station.doneText); SFX.win(); }
+    s.count = a[0]; s.done = !!a[1]; if (s.type === 'H') s.items = a[2] ? a[2].split(',') : []; });
+  if (m.bl && lvl.ball) { Object.assign(lvl.ball, { x: m.bl[0], y: m.bl[1], reset: m.bl[2] ? 1 : 0 }); }
+  if (m.sc > lvl.score) { SFX.win(); toast(`TOR! ${m.sc}/${def.ball.need} 🏑`); }
+  lvl.score = m.sc;
+  if (m.kp && lvl.keeper) { lvl.keeper.x = m.kp[0]; lvl.keeper.y = m.kp[1]; }
+  if (lvl.boss) lvl.boss.phase = m.bp;
   updateHud();
 }
 
@@ -1228,6 +1556,7 @@ function bindBtn(el, down, up) {
 }
 bindBtn($('jump'), () => { input.jumpHeld = true; input.jumpPressed = true; }, () => { input.jumpHeld = false; });
 bindBtn($('swap'), swapChar);
+bindBtn($('act'), () => { input.actPressed = true; });
 const KEYS = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -1237,6 +1566,7 @@ addEventListener('keydown', e => {
     else if (state === 'dialog') $('tapcatch').dispatchEvent(new PointerEvent('pointerdown'));
   }
   if (['Shift', 'Tab', 'e'].includes(e.key)) { e.preventDefault(); swapChar(); }
+  if (['f', 'Enter'].includes(e.key) && state === 'play') input.actPressed = true;
 });
 addEventListener('keyup', e => { if (KEYS[e.key]) input[KEYS[e.key]] = false; if ([' ', 'ArrowUp', 'w'].includes(e.key)) input.jumpHeld = false; });
 document.addEventListener('touchmove', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }, { passive: false });
@@ -1279,12 +1609,12 @@ function frame(now) {
   if (!(window.innerHeight > window.innerWidth) || NET.role !== 'solo') {
     acc += dt; while (acc >= STEP) { update(STEP); acc -= STEP; }
   }
-  render(); requestAnimationFrame(frame);
+  mgTick(dt); render(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 window.__game = { get state() { return state; }, get lvl() { return lvl; }, get chars() { return chars; }, get net() { return NET; },
-  get levelIdx() { return levelIdx; }, get seq() { return levelSeq; }, input, startLevel, swapChar, advanceDialog, LEVELS };
+  get levelIdx() { return levelIdx; }, get seq() { return levelSeq; }, input, startLevel, swapChar, advanceDialog, LEVELS, doAction, get mg() { return mgState; }, get choice() { return choice; } };
 </script>
 </body>
 </html>
