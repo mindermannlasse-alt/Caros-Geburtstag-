@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Geburtstag">
+<meta name="theme-color" content="#1b1430">
+<title>Lebensreise</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #1b1430; position: fixed; inset: 0;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; color: #fff;
+  }
+  #screen { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #hud { position: absolute; top: calc(env(safe-area-inset-top) + 8px);
+    left: calc(env(safe-area-inset-left) + 12px); right: calc(env(safe-area-inset-right) + 12px);
+    display: none; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+  .playing #hud { display: flex; }
+  .pill { background: rgba(20,12,40,.66); border: 2px solid rgba(255,255,255,.25); border-radius: 12px;
+    padding: 5px 11px; font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .pill small { display: block; font-weight: 500; opacity: .88; font-size: 12px; }
+  #hud-right { text-align: right; }
+
+  #controls { display: none; }
+  .playing #controls { display: block; }
+  .btn { position: absolute; border-radius: 50%; background: rgba(255,255,255,.1);
+    border: 2px solid rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: rgba(255,255,255,.92); touch-action: none; }
+  .btn.down { background: rgba(255,255,255,.42); }
+  #dpad { position: absolute; left: calc(env(safe-area-inset-left) + 18px);
+    bottom: calc(env(safe-area-inset-bottom) + 20px); width: 176px; height: 80px; touch-action: none; }
+  #dpad .half { position: absolute; top: 0; width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center; font-size: 30px; pointer-events: none; }
+  #dpad .half.down { background: rgba(255,255,255,.42); }
+  #dl { left: 0; } #dr { right: 0; }
+  #jump { right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 20px);
+    width: 92px; height: 92px; font-size: 17px; }
+  #swap { right: calc(env(safe-area-inset-right) + 126px); bottom: calc(env(safe-area-inset-bottom) + 32px);
+    width: 62px; height: 62px; font-size: 24px; display: none; }
+  .solo #swap { display: flex; }
+
+  .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center; padding: 20px; }
+  .overlay.show { display: flex; }
+  #title { background: linear-gradient(rgba(27,20,48,.55), rgba(27,20,48,.85)); }
+  #title h1, #end h1 { font-size: clamp(24px, 5.5vw, 42px); margin: 0 0 4px; text-shadow: 0 3px 0 #e85d75; }
+  #title p { margin: 2px 0 12px; opacity: .9; }
+  .menu { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 640px; }
+  .mbtn { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.5); color: #fff;
+    border-radius: 14px; padding: 10px 16px; font-size: 16px; font-weight: 700; min-width: 180px; }
+  .mbtn.primary { background: #e85d75; border-color: #ff8fab; }
+  .small-btn { margin-top: 12px; background: none; border: 1px solid rgba(255,255,255,.4); color: #fff;
+    border-radius: 10px; padding: 6px 14px; font-size: 13px; }
+  #lobby { background: rgba(27,20,48,.92); }
+  #lobby .code { font-size: 54px; font-weight: 900; letter-spacing: 10px; margin: 6px 0; color: #ffd166; }
+  #lobby input { font-size: 32px; width: 190px; text-align: center; letter-spacing: 8px; text-transform: uppercase;
+    border-radius: 12px; border: 2px solid #fff; background: rgba(255,255,255,.1); color: #fff; padding: 6px; margin: 8px 0; }
+  #lobby-msg { min-height: 1.4em; opacity: .9; margin: 6px 0; max-width: 520px; }
+
+  #dialog { position: absolute; display: none; left: 50%; transform: translateX(-50%);
+    bottom: calc(env(safe-area-inset-bottom) + 14px); width: min(660px, calc(100% - 40px));
+    background: rgba(20,12,40,.93); border: 3px solid #fff; border-radius: 14px; padding: 10px 16px 14px; }
+  #dialog.show { display: block; }
+  #dlg-who { font-weight: 800; color: #ffd166; font-size: 14px; margin-bottom: 3px; min-height: 1em; }
+  #dlg-text { font-size: 17px; line-height: 1.4; min-height: 2.8em; }
+  #dlg-next { position: absolute; right: 12px; bottom: 5px; font-size: 12px; opacity: .7; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  #tapcatch { position: absolute; inset: 0; display: none; }
+  #tapcatch.show { display: block; }
+
+  #end { background: rgba(27,20,48,.5); }
+  #end p { max-width: 580px; font-size: 17px; line-height: 1.5; margin: 6px 0 14px; }
+
+  #toast { position: absolute; top: 24%; left: 50%; transform: translateX(-50%); background: rgba(20,12,40,.88);
+    border: 2px solid #ffd166; border-radius: 12px; padding: 8px 16px; font-weight: 700; font-size: 15px;
+    opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; z-index: 20; }
+  #toast.show { opacity: 1; }
+  #flash { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .4s; }
+
+  #rotate { position: absolute; inset: 0; background: #1b1430; display: none; z-index: 50;
+    align-items: center; justify-content: center; flex-direction: column; font-size: 18px; text-align: center; padding: 30px; }
+  #rotate .phone { font-size: 56px; animation: turn 2s infinite; margin-bottom: 14px; }
+  @keyframes turn { 0%,30% { transform: rotate(0); } 60%,100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) { #rotate { display: flex; } }
+</style>
+</head>
+<body class="solo">
+<canvas id="screen"></canvas>
+
+<div id="hud"><div class="pill" id="hud-left"></div><div class="pill" id="hud-right"></div></div>
+
+<div id="controls">
+  <div id="dpad"><div class="half" id="dl">◀</div><div class="half" id="dr">▶</div></div>
+  <div class="btn" id="swap">⇄</div>
+  <div class="btn" id="jump">SPRUNG</div>
+</div>
+
+<div id="flash"></div>
+<div id="tapcatch"></div>
+<div id="dialog"><div id="dlg-who"></div><div id="dlg-text"></div><div id="dlg-next">▶ tippen</div></div>
+<div id="toast"></div>
+
+<div class="overlay show" id="title">
+  <h1 id="title-h"></h1>
+  <p id="title-sub"></p>
+  <div class="menu">
+    <button class="mbtn primary" id="btn-solo">▶ Allein spielen</button>
+    <button class="mbtn" id="btn-host">👥 Zu zweit: Spiel erstellen</button>
+    <button class="mbtn" id="btn-join">🔗 Zu zweit: Beitreten</button>
+  </div>
+  <button class="small-btn" id="btn-restart" style="display:none">Von vorne beginnen (Quest 1)</button>
+</div>
+
+<div class="overlay" id="lobby">
+  <div id="lobby-host" style="display:none">
+    <div>Dein Spielcode:</div>
+    <div class="code" id="lobby-code">····</div>
+    <div>Die zweite Person tippt auf „Beitreten“ und gibt den Code ein.</div>
+  </div>
+  <div id="lobby-join" style="display:none">
+    <div>Code vom Geburtstagskind eingeben:</div>
+    <input id="join-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div><button class="mbtn primary" id="btn-connect">Verbinden</button></div>
+  </div>
+  <div id="lobby-msg"></div>
+  <button class="small-btn" id="btn-cancel">Abbrechen</button>
+</div>
+
+<div class="overlay" id="end">
+  <h1 id="end-h"></h1>
+  <p id="end-p"></p>
+  <button class="small-btn" id="btn-again">Nochmal spielen</button>
+</div>
+
+<div id="rotate"><div class="phone">📱</div>Bitte das Handy quer halten</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   1) HIER ANPASSEN: Namen und Texte
+   ===================================================================== */
+const CONFIG = {
+  heroName:   'Anna',                     // <- Name des Geburtstagskinds
+  title:      '{hero}s Lebensreise',
+  subtitle:   '14.12. · 26 Jahre · 7 Quests',
+  endTitle:   'Alles Gute zum 26. Geburtstag, {hero}! 🎂',
+  endMessage: 'Hier kommt deine persönliche Nachricht hin – was du ihr wünschst, ein Insider zum Schluss …',
+};
+
+/* Aussehen der Figuren
+   style: long | pony | pigtails | bob | short     legs: pants | shorts | skirt
+   size:  kid | adult                              acc: stick, goggles, glasses, beanie, scarf          */
+const HAIR_HERO = '#6b3b22';   // braune Haare
+const LOOK = {
+  heroKid:    { size: 'kid', hair: HAIR_HERO, style: 'pigtails', top: '#ffd166', legs: 'shorts', bottom: '#ff8fab' },
+  lottiKid:   { size: 'kid', hair: '#f2d27a', style: 'long', top: '#7bdff2', legs: 'shorts', bottom: '#2ec4b6' },
+  heroHockey: { hair: HAIR_HERO, style: 'pony', top: '#1d4e89', legs: 'skirt', bottom: '#14213d', acc: ['stick'] },
+  mateHockey: { hair: '#a0522d', style: 'pony', top: '#1d4e89', legs: 'skirt', bottom: '#14213d', acc: ['stick'] },
+  heroChemie: { hair: HAIR_HERO, style: 'long', top: '#ffffff', legs: 'pants', bottom: '#34406e', acc: ['goggles'] },
+  karina:     { hair: '#5a3420', style: 'long', top: '#9b5de5', legs: 'pants', bottom: '#2b2d42' },
+  heroParty:  { hair: HAIR_HERO, style: 'long', top: '#e85d75', legs: 'skirt', bottom: '#e85d75' },
+  laura:      { hair: '#4a2a18', style: 'long', top: '#00bbf9', legs: 'skirt', bottom: '#00bbf9' },
+  heroUni:    { hair: HAIR_HERO, style: 'long', top: '#be1e3c', legs: 'pants', bottom: '#34406e' },
+  lotti:      { hair: '#f2d27a', style: 'long', top: '#2ec4b6', legs: 'pants', bottom: '#3a3a4a' },
+  heroHH:     { hair: HAIR_HERO, style: 'long', top: '#c9a66b', legs: 'pants', bottom: '#2b2d42', acc: ['scarf'], scarf: '#e85d75' },
+  lasse:      { hair: '#e3c16f', style: 'short', top: '#457b9d', legs: 'pants', bottom: '#2b2d42' },
+  heroFI:     { hair: HAIR_HERO, style: 'long', top: '#1d3557', legs: 'pants', bottom: '#2b2d42', acc: ['beanie', 'scarf'], beanie: '#e63946', scarf: '#ffffff' },
+  giulia:     { hair: '#2b1a12', style: 'long', top: '#2a9d8f', legs: 'pants', bottom: '#2b2d42', acc: ['beanie', 'scarf'], beanie: '#f4a261', scarf: '#e9c46a' },
+  opponent:   { hair: '#222222', style: 'short', top: '#e63946', legs: 'shorts', bottom: '#ffffff', acc: ['stick'] },
+};
+
+/* =====================================================================
+   2) QUESTS
+   Karten-Zeichen:
+     #  Boden     =  Block      ~  Eis (rutschig)      L  LK-Tür (nur Heldin kommt durch)
+     c  Sammelobjekt (Emoji aus "items")   v  Wasser (senkt den Pegel)   *  Bonus-Geschenk
+     e  Gegner    P  Boss       F  Checkpoint-Flagge   Z  Ziel
+     @  Start Heldin    &  Start Partner/in
+     1 2 3  Druckplatte -> öffnet Tor A B C (nur solange jemand draufsteht)
+   Jede Karte hat 14 Zeilen.
+   ===================================================================== */
+const LEVELS = [
+  {
+    chapter: 'Kapitel 1 · Kindheit', name: 'Sommer in Dänemark', theme: 'beach',
+    goalText: 'Muscheln für die Sandburg sammeln', items: ['🐚'], goal: '🏰',
+    enemy: { emoji: '🦀', speed: 22 },
+    hero: LOOK.heroKid, partner: { name: 'Lotti', look: LOOK.lottiKid },
+    intro: [
+      { who: null, text: '14.12. – {hero} ist da! 🎉 Ein paar Jahre später: Sommerurlaub in Dänemark …' },
+      { who: 'partner', text: '{hero}, komm! Wir sammeln Muscheln für die größte Sandburg am ganzen Strand!' },
+      { who: null, text: 'Auf Krabben kann man draufspringen. Schranken gehen nur auf, solange jemand auf dem Schalter steht.' },
+    ],
+    outro: [ { who: 'partner', text: 'Die schönste Sandburg in ganz Dänemark! 🏰' } ],
+    map: [
+      "..............................#.........................................",
+      "..............................#.........................................",
+      "..............................#.........................................",
+      "..............................#.........................................",
+      "..............................#.........................................",
+      "..............................#...............*.........................",
+      "..............................#...............==........................",
+      "............c.................A............c............................",
+      "...........===................A...........===................c..........",
+      "........c..........c..........A....................c........===.........",
+      ".......===....................A.......===...............................",
+      "......@.&.....e..........1....A...1.F....e..............c.e.........Z...",
+      "##################...#############################...###################",
+      "##################...#############################...###################",
+    ],
+  },
+  {
+    chapter: 'Kapitel 2 · Teenagerjahre', name: 'Hockey in Hamburg', theme: 'hockey',
+    goalText: 'Alle Bälle holen, dann ab ins Tor', items: ['⚪'], goal: '🥅',
+    enemy: { look: LOOK.opponent, speed: 30 },
+    hero: LOOK.heroHockey, partner: { name: 'Mitspielerin', look: LOOK.mateHockey },
+    intro: [
+      { who: 'partner', text: 'Training! Wir brauchen alle Bälle, bevor der Trainer pfeift.' },
+      { who: null, text: 'Die Gegnerinnen blocken euch – drüber oder drauf springen! Die hohe Platte erreicht nur {hero} mit dem Doppelsprung.' },
+    ],
+    outro: [ { who: 'hero', text: 'Tooor! 🏑' } ],
+    map: [
+      "................#...................................#.........................",
+      "................#...................................#.........................",
+      "................#...................................#.........................",
+      "................#...................................#.........................",
+      "................#...................................#.........................",
+      "................#...................................#.........................",
+      "................#...................................#.........................",
+      "................A...........c.................2.....B.........................",
+      "................A..........===...............===....B.........................",
+      "................A.......c............c..............B.............c...........",
+      "................A......===..........................B............===..........",
+      "......@.&..1....A...1..........e.........F..........B...2...c..e.......e...Z..",
+      "####################################...#######################################",
+      "####################################...#######################################",
+    ],
+  },
+  {
+    chapter: 'Kapitel 3 · Oberstufe', name: 'Chemie-LK in Buxtehude', theme: 'school',
+    goalText: 'Die 3 Chemikalien aus dem Labor holen', items: ['🧪', '⚗️', '🧫'], goal: '🏆',
+    enemy: { emoji: '💨', fly: true, speed: 1.4, range: 3 },
+    hero: LOOK.heroChemie, partner: { name: 'Karina', look: LOOK.karina },
+    intro: [
+      { who: 'partner', text: 'Ich darf nicht ins Labor – bin ja nicht im Chemie-LK. Aber ich halte dir von draußen die Tür auf!' },
+      { who: null, text: 'Durch die gelbe LK-Tür kommt nur {hero}. {partner} klettert über das Dach auf die andere Seite.' },
+    ],
+    outro: [ { who: 'hero', text: 'Experiment gelungen – und es ist nichts explodiert. Fast. 💥' } ],
+    map: [
+      "................................................................................",
+      "................................................................................",
+      "................................................................................",
+      "................................................................................",
+      "...................===========================..................................",
+      "...................=.........................=..................................",
+      "................==.=..........c..............=..................................",
+      "...................L.........===.............A..................................",
+      ".............==....L.....c.........e.........A..................................",
+      "...................L....===..................A...............*..................",
+      "..........==.......L.........................A..........==......................",
+      "......@.&..........L.....................c...A...1..F...............e.......Z...",
+      "############################################################...#################",
+      "############################################################...#################",
+    ],
+  },
+  {
+    chapter: 'Kapitel 4 · Partyzeit', name: 'Die Party mit Laura', theme: 'party',
+    goalText: '8 Drinks für alle – Pegel im Blick!', items: ['🍹', '🍺', '🥂'], goal: '🪩', need: 8, pegel: true,
+    hero: LOOK.heroParty, partner: { name: 'Laura', look: LOOK.laura },
+    intro: [
+      { who: 'partner', text: 'Party! Wir brauchen Getränke für alle – mindestens 8 Stück!' },
+      { who: null, text: 'Jeder Drink hebt den Pegel. Bei 4 gibt’s einen Filmriss und es geht zurück zur Flagge. 💧 Wasser senkt den Pegel.' },
+    ],
+    outro: [ { who: 'partner', text: 'Legendäre Nacht. Wir erzählen niemandem davon. 🪩' } ],
+    map: [
+      "..............................#.............................................",
+      "..............................#.............................................",
+      "..............................#.............................................",
+      "..............................#.............................................",
+      "..............................#.............................................",
+      "..............................#.............................................",
+      "..............................#.............................................",
+      "................c.............A.................c...........................",
+      "...............===............A................===..........................",
+      "............c..........c......A..........c..................c...............",
+      "...........===........===.....A.............==.............===..............",
+      ".....v@.&.....c...........1.v.A....1..c.......v....F...c.......v..c.....Z...",
+      "########################################...#################################",
+      "########################################...#################################",
+    ],
+  },
+  {
+    chapter: 'Kapitel 5 · Bachelor', name: 'TU Braunschweig', theme: 'uni',
+    goalText: 'Besiegt Prof. Langemann!', items: [], goal: '🎓',
+    boss: { name: 'Prof. Langemann', hp: 3, from: 20, to: 62 },
+    hero: LOOK.heroUni, partner: { name: 'Lotti', look: LOOK.lotti },
+    intro: [
+      { who: 'partner', text: 'Die Mathe-Klausur bei Langemann … zusammen schaffen wir das!' },
+      { who: 'boss', text: 'Ah, Frau {hero}. Dann zeigen Sie mal, was Sie können!' },
+      { who: null, text: 'Springt ihm 3× auf den Kopf und weicht den Formeln aus!' },
+    ],
+    outro: [ { who: 'partner', text: 'BESTANDEN!!! 🎓' } ],
+    map: [
+      "..............#.................................................",
+      "..............#.................................................",
+      "..............#.................................................",
+      "..............#.................................................",
+      "..............#.................................................",
+      "..............#.................................................",
+      "..............#.......................*.........................",
+      "..............A.....................=====.......................",
+      "..............A.................................................",
+      "..............A...........===...................===.............",
+      "..............A.................................................",
+      ".....@.&.1....A...1.F.........................P............Z....",
+      "################################################################",
+      "################################################################",
+    ],
+  },
+  {
+    chapter: 'Kapitel 6 · Master', name: 'Cafés in Hamburg', theme: 'hamburg',
+    goalText: 'Alle Kuchen & Franzbrötchen sammeln', items: ['🍰', '🧁', '🥐'], goal: '☕',
+    enemy: { emoji: '🐦', fly: true, speed: 1.2, range: 4 },
+    hero: LOOK.heroHH, partner: { name: 'Lasse', look: LOOK.lasse },
+    intro: [
+      { who: 'partner', text: 'Master in Hamburg heißt: Lernen in Cafés. Und Kuchen. Vor allem Kuchen.' },
+      { who: null, text: 'Vorsicht, die Möwen haben es auf euer Gebäck abgesehen! Die Flaggen sind Checkpoints.' },
+    ],
+    outro: [ { who: 'hero', text: 'Bester Café-Marathon aller Zeiten. ☕🍰' } ],
+    map: [
+      "....................................#...................................................",
+      "....................................#...................................................",
+      "....................................#...................................................",
+      "....................................#...................................................",
+      "....................................#...................................................",
+      "..............c.....................#.............e.....................................",
+      ".............===............e.......#.................................c.....e...........",
+      "..........c.........................A.........c......................===................",
+      ".........===........................A........===........................................",
+      "......c.................c...........A....................c........==....................",
+      ".....===............................A.....==............................................",
+      "......@.&..................F..c.1...A...1...................F...c...............c....Z..",
+      "#######################...##############################...#############################",
+      "#######################...##############################...#############################",
+    ],
+  },
+  {
+    chapter: 'Kapitel 7 · Erasmus', name: 'Helsinki', theme: 'helsinki',
+    goalText: 'Zutaten für Lachssuppe, dann ab in die Sauna', items: ['🐟', '🥔', '🌿', '🥛'], goal: '🧖',
+    enemy: { emoji: '⛄', speed: 18 },
+    hero: LOOK.heroFI, partner: { name: 'Giulia', look: LOOK.giulia },
+    intro: [
+      { who: 'partner', text: 'Ciao {hero}! Ich hab gehört, hier isst man Lohikeitto und geht danach in die Sauna?' },
+      { who: 'hero', text: 'Genau! Wir brauchen Lachs, Kartoffeln, Dill und Sahne.' },
+      { who: null, text: 'Vorsicht: Eis ist rutschig, und die Schneemänner sind nicht so freundlich, wie sie aussehen.' },
+    ],
+    outro: [ { who: 'partner', text: 'Lachssuppe und Sauna – perfetto! 🧖‍♀️' } ],
+    map: [
+      "......................................#............................#..............",
+      "......................................#............................#..............",
+      "......................................#............................#..............",
+      "......................................#............................#..............",
+      "......................................#............................#..............",
+      "......................................#............................#..............",
+      "......................................#.............c..............#..............",
+      "..........................c...........A............===..........2..B..............",
+      ".........................===..........A........................===.B..............",
+      "................c..............c......A.........==.................B..............",
+      "...............===....==..............A.......==...................B..............",
+      "......@.&...e.....................1...A.e.1.F......................B...2....e..Z..",
+      "##########~~~~~~~~~~~#########...############~~~~~~~~~~~####...###################",
+      "##############################...###########################...###################",
+    ],
+  },
+];
+
+/* =====================================================================
+   3) ENGINE
+   ===================================================================== */
+const T = 16, VIEW_H = 224, STEP = 1 / 60;
+const PHYS = { gravity: 980, speed: 96, accel: 1000, friction: 1300, jump: 310, jump2: 285, maxFall: 430, coyote: 0.09, buffer: 0.12 };
+const GROUP_COLORS = { A: '#ff9f1c', B: '#2ec4b6', C: '#c77dff' };
+const PLATE_TO_GATE = { '1': 'A', '2': 'B', '3': 'C' };
+const PEER_PREFIX = 'lebensreise-26-';
+const PEERJS_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+
+const THEMES = {
+  beach:    { sky: ['#69bff0', '#d8f1ff'], top: '#f7e3a8', body: '#e9cd84', speck: '#d6b464', block: '#a8754a', blockTop: '#c99566', blockDark: '#7d5534' },
+  hockey:   { sky: ['#4a7bd0', '#b4d0ff'], top: '#2f7ed8', body: '#2b5d9e', speck: '#3a6db3', block: '#d9d9d9', blockTop: '#ffffff', blockDark: '#9a9a9a' },
+  school:   { sky: ['#8fcbff', '#e6f4ff'], top: '#c9c2b6', body: '#8d7b69', speck: '#7a6a59', block: '#b5523b', blockTop: '#d06b52', blockDark: '#8a3b2a', brick: true },
+  party:    { sky: ['#140b2b', '#3b1a5c'], top: '#c88b4a', body: '#5c3b28', speck: '#4a2f20', block: '#7a3fd1', blockTop: '#a374ff', blockDark: '#4f2591' },
+  uni:      { sky: ['#8fb3d9', '#dbe7f3'], top: '#b3b5b8', body: '#7d8085', speck: '#6c6f73', block: '#be1e3c', blockTop: '#e0465f', blockDark: '#8c1429' },
+  hamburg:  { sky: ['#7ea6c9', '#d5e3ee'], top: '#8a8f98', body: '#5f646c', speck: '#50555c', block: '#a5432f', blockTop: '#c45a43', blockDark: '#7c2f20', brick: true },
+  helsinki: { sky: ['#0b1736', '#2d4a7a'], top: '#ffffff', body: '#d5e6f5', speck: '#bcd3e8', block: '#7d8a99', blockTop: '#a7b4c2', blockDark: '#5a6573', ice: '#bdf0ff' },
+};
+
+const fmt = s => s.replace(/\{hero\}/g, CONFIG.heroName).replace(/\{partner\}/g, LEVELS[levelIdx] ? LEVELS[levelIdx].partner.name : '');
+const $ = id => document.getElementById(id);
+const canvas = $('screen'), ctx = canvas.getContext('2d');
+const buf = document.createElement('canvas'), bctx = buf.getContext('2d');
+let W = 400;
+
+/* ---------- Sprites ---------- */
+function buildChar(look, walk) {
+  const kid = look.size === 'kid', H = kid ? 12 : 16;
+  const c = document.createElement('canvas'); c.width = 12; c.height = H;
+  const g = c.getContext('2d');
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const sk = look.skin || '#f3c9a2', hair = look.hair, eye = '#2a1a1a', mouth = '#d9566b';
+  const acc = look.acc || [], sleeve = look.sleeve || look.top;
+  // Kopf-Geometrie
+  const hy = kid ? 1 : 2, hh = 5, ty = kid ? 6 : 8, th = kid ? 3 : 4, ly = ty + th, legH = kid ? 2 : 3;
+  if (look.style === 'long') R(2, hy, 8, kid ? 5 : 7, hair);
+  if (look.style === 'bob') R(2, hy, 8, 5, hair);
+  R(3, hy, 6, hh, sk);
+  R(3, hy - 2 < 0 ? 0 : hy - 2, 6, 1, hair); R(2, hy - 1, 8, 2, hair);
+  if (look.style !== 'short') { R(2, hy + 1, 1, 1, hair); R(9, hy + 1, 1, 1, hair); }
+  if (look.style === 'pony') { R(9, hy - 1, 2, 1, hair); R(10, hy, 1, 4, hair); }
+  if (look.style === 'pigtails') { R(1, hy + 1, 1, 3, hair); R(10, hy + 1, 1, 3, hair); }
+  R(4, hy + 2, 1, 1, eye); R(7, hy + 2, 1, 1, eye); R(5, hy + 4, 2, 1, mouth);
+  if (acc.includes('goggles')) { R(3, hy, 6, 1, '#7bdff2'); R(2, hy, 1, 1, '#333'); R(9, hy, 1, 1, '#333'); }
+  if (acc.includes('glasses')) { R(3, hy + 2, 2, 1, '#222'); R(7, hy + 2, 2, 1, '#222'); R(5, hy + 2, 2, 1, '#555'); }
+  if (acc.includes('beanie')) { R(2, 0, 8, hy + 1, look.beanie || '#e63946'); R(2, hy, 8, 1, '#ffffff'); }
+  if (!kid) R(5, 7, 2, 1, sk);
+  R(3, ty, 6, th, look.top);
+  R(2, ty, 1, th - 1, sleeve); R(9, ty, 1, th - 1, sleeve); R(2, ty + th - 1, 1, 1, sk); R(9, ty + th - 1, 1, 1, sk);
+  if (acc.includes('scarf')) { R(3, ty - (kid ? 0 : 1), 6, 1, look.scarf || '#fff'); R(7, ty, 1, 2, look.scarf || '#fff'); }
+  const legX = walk ? [2, 8] : [3, 7];
+  if (look.legs === 'skirt') {
+    R(2, ly - 1, 8, 2, look.bottom);
+    legX.forEach(x => R(x + (walk ? 0 : 1) - (x > 5 && !walk ? 1 : 0), ly + 1, 1, legH - 1, sk));
+  } else {
+    R(3, ly, 6, 1, look.bottom);
+    legX.forEach(x => R(x, ly + 1, 2, legH - 1, look.legs === 'shorts' ? sk : look.bottom));
+  }
+  legX.forEach(x => R(x, H - 1, 2, 1, look.shoes || '#2a2a2a'));
+  if (acc.includes('stick')) {
+    g.fillStyle = '#c49a6c';
+    [[10, ty + 1], [10, ty + 2], [10, ty + 3], [11, ty + 4], [11, ty + 5], [11, ty + 6]].forEach(([x, y]) => g.fillRect(x, y, 1, 1));
+    R(9, H - 1, 3, 1, '#c49a6c');
+  }
+  return c;
+}
+function charSprites(look) { return [buildChar(look, false), buildChar(look, true)]; }
+
+function buildBoss() {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 24; const g = c.getContext('2d');
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  R(4, 2, 8, 7, '#f0c39b'); R(3, 1, 2, 5, '#c8c8c8'); R(11, 1, 2, 5, '#c8c8c8'); R(5, 0, 6, 2, '#d8d8d8');
+  R(4, 4, 3, 2, '#222'); R(9, 4, 3, 2, '#222'); R(5, 4, 1, 1, '#9fd3ff'); R(10, 4, 1, 1, '#9fd3ff'); R(7, 4, 2, 1, '#222');
+  R(6, 7, 4, 1, '#aaaaaa'); R(7, 8, 2, 1, '#a0505a');
+  R(3, 10, 10, 8, '#3d405b'); R(6, 10, 4, 6, '#ffffff'); R(7, 11, 2, 5, '#e63946');
+  R(1, 11, 2, 6, '#3d405b'); R(13, 11, 2, 6, '#3d405b'); R(1, 17, 2, 1, '#f0c39b'); R(13, 17, 2, 1, '#f0c39b');
+  R(4, 18, 3, 5, '#2b2d42'); R(9, 18, 3, 5, '#2b2d42'); R(3, 23, 4, 1, '#111'); R(9, 23, 4, 1, '#111');
+  return c;
+}
+const BOSS_SPR = buildBoss();
+
+const emojiCache = {};
+function emo(ch, size = 13, box = 16) {
+  const k = ch + size + '/' + box; if (emojiCache[k]) return emojiCache[k];
+  const c = document.createElement('canvas'); c.width = c.height = box; const g = c.getContext('2d');
+  g.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, box / 2, box / 2 + 1);
+  return emojiCache[k] = c;
+}
+
+/* ---------- Sound ---------- */
+let actx = null;
+function unlockAudio() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { actx = null; }
+}
+function tone(f, dur, type = 'square', vol = 0.05, slide = 0, delay = 0) {
+  if (!actx) return;
+  const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const SFX = {
+  jump: () => tone(330, .12, 'square', .04, 2), jump2: () => tone(520, .12, 'square', .04, 1.6),
+  coin: () => { tone(988, .07, 'square', .045); tone(1319, .16, 'square', .045, 0, .07); },
+  gift: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .1, 'square', .04, 0, i * .07)),
+  gate: () => tone(180, .22, 'triangle', .09, .6), swap: () => tone(440, .08, 'triangle', .07, 1.5),
+  hurt: () => tone(400, .35, 'sawtooth', .04, .3), stomp: () => tone(200, .12, 'square', .06, .5),
+  boss: () => { tone(150, .3, 'sawtooth', .06, .5); tone(90, .4, 'square', .05, .7, .1); },
+  water: () => tone(700, .15, 'sine', .07, .6),
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .2, 'square', .045, 0, i * .11)),
+};
+
+/* ---------- Zustand ---------- */
+let state = 'title';                 // title | dialog | wait | play | end
+let levelIdx = 0, levelSeq = 0, lvl = null, chars = [], active = 0;
+let cam = { x: 0 }, time = 0, particles = [], confetti = [];
+let toastTimer = 0, hintCooldown = 0, dlg = null;
+const input = { left: false, right: false, jumpHeld: false, jumpPressed: false };
+const NET = { role: 'solo', conn: null, peer: null, sendT: 0, worldT: 0, stateT: 0 };
+const isAuth = () => NET.role !== 'client';
+const meIdx = () => NET.role === 'solo' ? active : NET.role === 'host' ? 0 : 1;
+
+function loadSave() { try { return Math.min(+localStorage.getItem('lebensreise-level') || 0, LEVELS.length - 1); } catch (e) { return 0; } }
+function save(i) { try { localStorage.setItem('lebensreise-level', i); } catch (e) {} }
+
+function parseLevel(def) {
+  const h = def.map.length, w = Math.max(...def.map.map(r => r.length));
+  const L = { def, w, h, tiles: [], items: [], plates: [], gates: [], enemies: [], spawns: {}, goal: null, checkpoints: [],
+    gateOpen: {}, total: 0, got: 0, boss: null, shots: [], bossDown: false };
+  let n = 0;
+  for (let y = 0; y < h; y++) {
+    const row = def.map[y].padEnd(w, '.'), out = [];
+    for (let x = 0; x < w; x++) {
+      const ch = row[x]; let t = '.';
+      if ('#=~L'.includes(ch)) t = ch;
+      else if (ch === 'c') { L.items.push({ type: 'c', x, y, v: n++ % Math.max(1, def.items.length), taken: false }); L.total++; }
+      else if (ch === 'v') L.items.push({ type: 'v', x, y, taken: false, back: 0 });
+      else if (ch === '*') L.items.push({ type: '*', x, y, taken: false });
+      else if (ch === '@') L.spawns.hero = { x, y };
+      else if (ch === '&') L.spawns.partner = { x, y };
+      else if (ch === 'Z') L.goal = { x, y };
+      else if (ch === 'F') L.checkpoints.push({ x, y, on: false });
+      else if (ch === 'e') L.enemies.push({ x: x * T + 2, y: y * T + (def.enemy && def.enemy.look ? 0 : 4), sx: x * T + 2, sy: y * T, vx: -(def.enemy ? def.enemy.speed : 20), alive: true, t: Math.random() * 6 });
+      else if (ch === 'P') L.boss = { x: x * T, y: (y + 1) * T - 24, w: 14, h: 24, hp: def.boss.hp, vx: -40, inv: 0, timer: 1.5 };
+      else if (PLATE_TO_GATE[ch]) L.plates.push({ x, y, group: PLATE_TO_GATE[ch], pressed: false });
+      else if (GROUP_COLORS[ch]) { t = ch; L.gates.push({ x, y, group: ch }); L.gateOpen[ch] = false; }
+      out.push(t);
+    }
+    L.tiles.push(out);
+  }
+  if (def.need) L.total = def.need;
+  return L;
+}
+
+function makeChar(kind, sp, look, name) {
+  const kid = look.size === 'kid';
+  return { kind, name, look, spr: charSprites(look), w: kid ? 8 : 10, h: kid ? 12 : 16, ox: kid ? -2 : -1,
+    x: sp.x * T + 3, y: (sp.y + 1) * T - (kid ? 12 : 16), vx: 0, vy: 0, onGround: false, coyote: 0, jumpBuf: 0, jumps: 0,
+    canDouble: kind === 'hero', facing: 1, anim: 0, inv: 0, pegel: 0, prevY: 0,
+    spawn: null, tx: null, ty: null };
+}
+function respawnPoint(c) { return c.spawn; }
+
+function loadLevel(i) {
+  levelIdx = i; const def = LEVELS[i];
+  lvl = parseLevel(def);
+  chars = [makeChar('hero', lvl.spawns.hero, def.hero, CONFIG.heroName), makeChar('partner', lvl.spawns.partner || lvl.spawns.hero, def.partner.look, def.partner.name)];
+  chars.forEach(c => c.spawn = { x: c.x, y: c.y });
+  if (NET.role === 'solo') active = 0;
+  particles = []; confetti = [];
+  cam.x = clampCam(chars[meIdx()].x + 5 - W / 2);
+  updateHud();
+}
+
+function startLevel(i) {                         // nur Host / Solo
+  levelSeq++; save(i); loadLevel(i);
+  startDialog('intro', () => { setState('play'); broadcastState(); });
+}
+
+function setState(s) {
+  state = s;
+  document.body.classList.toggle('playing', s === 'play');
+  input.left = input.right = input.jumpHeld = input.jumpPressed = false;
+  document.querySelectorAll('.down').forEach(e => e.classList.remove('down'));
+  if (s !== 'dialog') { $('dialog').classList.remove('show'); $('tapcatch').classList.remove('show'); }
+}
+
+/* ---------- Kollision ---------- */
+function tileAt(tx, ty) { return (tx < 0 || tx >= lvl.w || ty < 0 || ty >= lvl.h) ? null : lvl.tiles[ty][tx]; }
+function solidAt(tx, ty, who) {
+  if (tx < 0 || tx >= lvl.w) return true;
+  if (ty < 0 || ty >= lvl.h) return false;
+  const t = lvl.tiles[ty][tx];
+  if (t === '#' || t === '=' || t === '~') return true;
+  if (t === 'L') return who !== 'hero';
+  if (GROUP_COLORS[t]) return who === 'enemy' ? true : !lvl.gateOpen[t];
+  return false;
+}
+const overlap = (c, x, y, w, h) => c.x < x + w && c.x + c.w > x && c.y < y + h && c.y + c.h > y;
+
+function moveX(c, dt, who) {
+  c.x += c.vx * dt;
+  const top = Math.floor(c.y / T), bot = Math.floor((c.y + c.h - 0.01) / T);
+  if (c.vx > 0) {
+    const tx = Math.floor((c.x + c.w) / T);
+    for (let ty = top; ty <= bot; ty++) if (solidAt(tx, ty, who)) { c.x = tx * T - c.w; c.vx = 0; return true; }
+  } else if (c.vx < 0) {
+    const tx = Math.floor(c.x / T);
+    for (let ty = top; ty <= bot; ty++) if (solidAt(tx, ty, who)) { c.x = (tx + 1) * T; c.vx = 0; return true; }
+  }
+  return false;
+}
+function moveY(c, dt, who) {
+  const prevBottom = c.y + c.h;
+  c.y += c.vy * dt; c.onGround = false;
+  const left = Math.floor(c.x / T), right = Math.floor((c.x + c.w - 0.01) / T);
+  if (c.vy > 0) {
+    const ty = Math.floor((c.y + c.h) / T);
+    for (let tx = left; tx <= right; tx++) if (solidAt(tx, ty, who)) { c.y = ty * T - c.h; c.vy = 0; c.onGround = true; break; }
+    if (!c.onGround && who !== 'enemy') for (const o of chars) {           // Räuberleiter: auf dem Kopf der anderen stehen
+      if (o === c) continue;
+      if (c.x < o.x + o.w - 1 && c.x + c.w > o.x + 1 && prevBottom <= o.y + 1 && c.y + c.h >= o.y) {
+        c.y = o.y - c.h; c.vy = 0; c.onGround = true; break;
+      }
+    }
+  } else if (c.vy < 0) {
+    const ty = Math.floor(c.y / T);
+    for (let tx = left; tx <= right; tx++) if (solidAt(tx, ty, who)) { c.y = (ty + 1) * T; c.vy = 0; break; }
+  }
+}
+
+/* ---------- Update ---------- */
+function update(dt) {
+  time += dt;
+  if (hintCooldown > 0) hintCooldown -= dt;
+  updateParticles(dt);
+  netTick(dt);
+  if (state !== 'play') { input.jumpPressed = false; return; }
+  const def = LEVELS[levelIdx];
+
+  if (isAuth()) updateWorld(dt, def);
+
+  chars.forEach((c, i) => {
+    const local = NET.role === 'solo' || i === meIdx();
+    if (!local) {                                            // Figur vom anderen Gerät: weich nachziehen
+      if (c.tx !== null) {
+        const d = Math.hypot(c.tx - c.x, c.ty - c.y);
+        if (d > 48) { c.x = c.tx; c.y = c.ty; } else { const k = Math.min(1, dt * 14); c.x += (c.tx - c.x) * k; c.y += (c.ty - c.y) * k; }
+      }
+      return;
+    }
+    const me = i === meIdx();
+    if (c.inv > 0) c.inv -= dt;
+    // Untergrund (Eis?)
+    const under = tileAt(Math.floor((c.x + c.w / 2) / T), Math.floor((c.y + c.h + 1) / T));
+    const ice = c.onGround && under === '~';
+    let dir = me ? (input.right ? 1 : 0) - (input.left ? 1 : 0) : 0;
+    const acc = PHYS.accel * (ice ? 0.35 : 1), fr = PHYS.friction * (ice ? 0.08 : 1);
+    if (dir) { c.vx += dir * acc * dt; c.vx = Math.max(-PHYS.speed, Math.min(PHYS.speed, c.vx)); c.facing = dir; }
+    else { const f = fr * dt; c.vx = Math.abs(c.vx) <= f ? 0 : c.vx - Math.sign(c.vx) * f; }
+    if (def.pegel && c.pegel >= 3) c.vx += Math.sin(time * 2.3 + i) * 140 * dt;      // schwankt ein bisschen
+
+    if (me && input.jumpPressed) c.jumpBuf = PHYS.buffer;
+    if (c.jumpBuf > 0) {
+      c.jumpBuf -= dt;
+      if (c.onGround || c.coyote > 0) { c.vy = -PHYS.jump; c.jumps = 1; c.coyote = 0; c.jumpBuf = 0; SFX.jump(); }
+      else if (c.canDouble && c.jumps < 2 && me && input.jumpPressed) {
+        c.vy = -PHYS.jump2; c.jumps = 2; c.jumpBuf = 0; SFX.jump2(); puff(c.x + c.w / 2, c.y + c.h, '#ffffff', 8);
+      }
+    }
+    const heldUp = me && input.jumpHeld && c.vy < 0;
+    c.vy = Math.min(PHYS.maxFall, c.vy + PHYS.gravity * dt * (c.vy < 0 && !heldUp ? 2.2 : 1));
+    c.prevY = c.y;
+    moveX(c, dt, c.kind); moveY(c, dt, c.kind);
+    if (c.onGround) { c.coyote = PHYS.coyote; c.jumps = 0; } else c.coyote -= dt;
+    c.anim = c.onGround && Math.abs(c.vx) > 10 ? c.anim + dt : 0;
+
+    if (c.kind !== 'hero' && hintCooldown <= 0) {             // LK-Tür-Hinweis
+      const tx = Math.floor((c.x + (c.facing > 0 ? c.w + 1 : -1)) / T), ty = Math.floor((c.y + c.h / 2) / T);
+      if (tileAt(tx, ty) === 'L' && dir) hint('Nur für den Chemie-LK! 🧪');
+    }
+    if (c.y > lvl.h * T + 40) hurt(c, 'Uups!');
+
+    // Checkpoints
+    for (const cp of lvl.checkpoints) if (overlap(c, cp.x * T, cp.y * T - 16, T, 32)) {
+      if (!cp.on) { cp.on = true; SFX.coin(); toast('Checkpoint! 🚩'); }
+      c.spawn = { x: cp.x * T + 3, y: (cp.y + 1) * T - c.h };
+    }
+    // Sammelobjekte
+    lvl.items.forEach((it, j) => {
+      if (it.taken || !overlap(c, it.x * T + 3, it.y * T + 2, 10, 12)) return;
+      pickup(c, it, j);
+    });
+    // Gegner
+    lvl.enemies.forEach((e, j) => {
+      if (!e.alive) return;
+      const box = enemyBox(e);
+      if (!overlap(c, box.x, box.y, box.w, box.h)) return;
+      if (c.vy > 0 && c.prevY + c.h <= box.y + 6) {
+        c.vy = -230; SFX.stomp(); puff(box.x + box.w / 2, box.y, '#ffffff', 10);
+        e.alive = false; if (!isAuth()) netSend({ t: 'stomp', j });
+      } else if (c.inv <= 0) hurt(c, 'Autsch!');
+    });
+    // Boss
+    const b = lvl.boss;
+    if (b && b.hp > 0 && overlap(c, b.x, b.y, b.w, b.h)) {
+      if (c.vy > 0 && c.prevY + c.h <= b.y + 8) {
+        c.vy = -300;
+        if (b.inv <= 0) { if (isAuth()) hitBoss(); else { netSend({ t: 'boss' }); b.inv = 1.2; } }
+      } else if (c.inv <= 0) hurt(c, 'Durchgefallen … nochmal!');
+    }
+    for (const s of lvl.shots) if (c.inv <= 0 && overlap(c, s.x - 4, s.y - 4, 8, 8)) hurt(c, 'Von einer Formel getroffen!');
+  });
+  input.jumpPressed = false;
+
+  const m = chars[meIdx()];
+  cam.x += (clampCam(m.x + m.w / 2 - W / 2) - cam.x) * Math.min(1, dt * 6);
+}
+
+function enemyBox(e) {
+  const d = LEVELS[levelIdx].enemy || {};
+  return d.look ? { x: e.x, y: e.y, w: 10, h: 16 } : { x: e.x, y: e.y, w: 12, h: 12 };
+}
+
+function updateWorld(dt, def) {
+  // Druckplatten & Tore
+  lvl.plates.forEach(p => p.pressed = chars.some(c => overlap(c, p.x * T + 1, p.y * T + T - 5, T - 2, 5)));
+  for (const g of Object.keys(lvl.gateOpen)) {
+    const pressed = lvl.plates.some(p => p.group === g && p.pressed);
+    const occupied = lvl.gates.some(t => t.group === g && chars.some(c => overlap(c, t.x * T, t.y * T, T, T)));
+    const open = pressed || (lvl.gateOpen[g] && occupied);
+    if (open !== lvl.gateOpen[g]) SFX.gate();
+    lvl.gateOpen[g] = open;
+  }
+  // Wasser kommt zurück
+  lvl.items.forEach(it => { if (it.type === 'v' && it.taken && (it.back -= dt) <= 0) it.taken = false; });
+  // Gegner
+  const ed = def.enemy;
+  lvl.enemies.forEach(e => {
+    if (!e.alive) return;
+    e.t += dt;
+    if (ed.fly) {
+      const nx = e.sx + Math.sin(e.t * ed.speed) * (ed.range || 3) * T;
+      e.vx = nx - e.x; e.x = nx; e.y = e.sy + Math.sin(e.t * 2.2) * 4;
+    } else {
+      const box = enemyBox(e), tmp = { x: e.x, y: e.y, w: box.w, h: box.h, vx: e.vx };
+      const hit = moveX(tmp, dt, 'enemy');
+      const front = e.vx > 0 ? tmp.x + box.w + 1 : tmp.x - 1;
+      const noGround = !solidAt(Math.floor(front / T), Math.floor((e.y + box.h + 2) / T), 'enemy');
+      if (hit || noGround) e.vx = -e.vx; else e.x = tmp.x;
+    }
+  });
+  // Boss
+  const b = lvl.boss;
+  if (b && b.hp > 0) {
+    if (b.inv > 0) b.inv -= dt;
+    const speed = 40 + (def.boss.hp - b.hp) * 22;
+    b.vx = Math.sign(b.vx || -1) * speed; b.x += b.vx * dt;
+    if (b.x < def.boss.from * T) { b.x = def.boss.from * T; b.vx = speed; }
+    if (b.x > def.boss.to * T - b.w) { b.x = def.boss.to * T - b.w; b.vx = -speed; }
+    b.timer -= dt;
+    if (b.timer <= 0) {
+      b.timer = 1.7 - (def.boss.hp - b.hp) * 0.35;
+      const tgt = chars.reduce((a, c) => Math.abs(c.x - b.x) < Math.abs(a.x - b.x) ? c : a);
+      const dir = Math.sign(tgt.x - b.x) || 1;
+      lvl.shots.push({ x: b.x + 7, y: b.y + 8, vx: dir * (70 + Math.random() * 50), vy: -150 - Math.random() * 80, g: Math.floor(Math.random() * 6), life: 3 });
+    }
+  }
+  lvl.shots = lvl.shots.filter(s => {
+    s.vy += 420 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+    return s.life > 0 && !solidAt(Math.floor(s.x / T), Math.floor(s.y / T), 'shot');
+  });
+  // Ziel
+  if (lvl.goal && (!lvl.boss || lvl.bossDown)) {
+    const gx = lvl.goal.x * T - 6, gy = lvl.goal.y * T - 10, gw = T + 12, gh = T + 10;
+    const atGoal = chars.filter(c => overlap(c, gx, gy, gw, gh));
+    if (atGoal.length) {
+      const missing = lvl.total - lvl.got;
+      if (missing > 0) hint(`Noch ${missing} ${def.items[0] || ''} fehlen!`);
+      else if (atGoal.length < chars.length) hint(`Wartet aufeinander – beide zum Ziel!`);
+      else levelComplete();
+    }
+  }
+}
+
+function pickup(c, it, j) {
+  it.taken = true;
+  const def = LEVELS[levelIdx];
+  if (it.type === 'v') {
+    it.back = 10; c.pegel = Math.max(0, c.pegel - 2); SFX.water(); puff(it.x * T + 8, it.y * T + 8, '#7bdff2', 10);
+    toast('💧 Wasser – Pegel sinkt');
+  } else if (it.type === '*') { SFX.gift(); puff(it.x * T + 8, it.y * T + 8, '#ff5d8f', 20); toast('🎁 Bonus gefunden!'); }
+  else {
+    SFX.coin(); puff(it.x * T + 8, it.y * T + 8, '#ffd166', 12);
+    if (isAuth()) lvl.got++;
+    if (def.pegel) {
+      c.pegel++;
+      if (c.pegel >= 4) { c.pegel = 1; filmriss(c); }
+      else if (c.pegel === 3) toast('🥴 Uff … jetzt lieber Wasser!');
+    }
+  }
+  if (!isAuth()) netSend({ t: 'take', j });
+  updateHud();
+}
+
+function filmriss(c) {
+  toast('Filmriss! 🥴'); $('flash').style.opacity = .85; setTimeout(() => $('flash').style.opacity = 0, 700);
+  hurt(c, null);
+}
+function hurt(c, msg) {
+  const p = respawnPoint(c);
+  c.x = p.x; c.y = p.y; c.vx = c.vy = 0; c.inv = 1.2; SFX.hurt();
+  if (msg) toast(msg);
+}
+function hitBoss() {
+  const b = lvl.boss; if (!b || b.inv > 0 || b.hp <= 0) return;
+  b.hp--; b.inv = 1.3; SFX.boss(); puff(b.x + 7, b.y, '#ffd166', 18);
+  if (b.hp <= 0) { lvl.bossDown = true; lvl.shots = []; toast('Prof. Langemann besiegt! 🎓'); for (let i = 0; i < 30; i++) puff(b.x + 7, b.y + 12, ['#ffd166', '#ff5d8f', '#fff'][i % 3], 1); }
+  else toast(`Treffer! Noch ${b.hp}`);
+  updateHud();
+}
+function clampCam(x) { const max = lvl.w * T - W; return max <= 0 ? max / 2 : Math.max(0, Math.min(max, x)); }
+
+function levelComplete() {
+  SFX.win(); setState('wait'); broadcastState();
+  for (let i = 0; i < 40; i++) puff(lvl.goal.x * T + 8, lvl.goal.y * T, ['#ffd166', '#ff5d8f', '#2ec4b6', '#fff'][i % 4], 1);
+  setTimeout(() => startDialog('outro', () => {
+    if (levelIdx + 1 < LEVELS.length) startLevel(levelIdx + 1); else showEnd();
+  }), 900);
+}
+
+function swapChar() {
+  if (state !== 'play' || NET.role !== 'solo') return;
+  active = 1 - active; SFX.swap(); updateHud();
+  const c = chars[active]; puff(c.x + c.w / 2, c.y + 4, '#ffffff', 6);
+}
+
+/* ---------- Partikel ---------- */
+function puff(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 30 + Math.random() * 80;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: .5 + Math.random() * .4, color });
+  }
+}
+function updateParticles(dt) {
+  particles = particles.filter(p => (p.life -= dt) > 0);
+  particles.forEach(p => { p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; });
+  if (state === 'end' && confetti.length < 160) for (let i = 0; i < 3; i++)
+    confetti.push({ x: Math.random() * W, y: -6, vy: 30 + Math.random() * 50, vx: -15 + Math.random() * 30,
+      c: ['#ffd166', '#ff5d8f', '#2ec4b6', '#c77dff', '#fff'][Math.floor(Math.random() * 5)], r: Math.random() * 6 });
+  confetti = confetti.filter(p => p.y < VIEW_H + 8);
+  confetti.forEach(p => { p.y += p.vy * dt; p.x += p.vx * dt + Math.sin(time * 3 + p.r) * .3; });
+}
+
+/* ---------- Hintergründe ---------- */
+function hash(x, y) { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967295; }
+function hills(g, par, base, amp, col, f = 0.018) {
+  g.fillStyle = col;
+  for (let x = 0; x < W; x += 2) {
+    const wx = x + cam.x * par, hgt = Math.round(base - Math.sin(wx * f) * amp - Math.sin(wx * f * 2.6 + 1) * amp * .5);
+    g.fillRect(x, hgt, 2, VIEW_H - hgt);
+  }
+}
+function buildings(g, par, base, col, win, seed, minH = 30, maxH = 80, wmin = 30, wmax = 60) {
+  let x = -((cam.x * par) % 400) - 400, i = Math.floor(cam.x * par / 400) * 7 - 7;
+  while (x < W) {
+    const bw = wmin + Math.floor(hash(i, seed) * (wmax - wmin)), bh = minH + Math.floor(hash(seed, i) * (maxH - minH));
+    g.fillStyle = col; g.fillRect(Math.round(x), base - bh, bw - 4, bh + 60);
+    if (win) { g.fillStyle = win; for (let wy = base - bh + 6; wy < base - 4; wy += 9) for (let wx = 4; wx < bw - 10; wx += 8) if (hash(i + wx, wy) > .35) g.fillRect(Math.round(x) + wx, wy, 3, 4); }
+    x += bw; i++;
+  }
+}
+const BG = {
+  beach(g) {
+    g.fillStyle = '#fff4b0'; g.beginPath(); g.arc(W * .8, 40, 16, 0, 7); g.fill();
+    g.fillStyle = '#2b8fd6'; g.fillRect(0, 120, W, VIEW_H - 120);
+    g.fillStyle = '#5fb7f0'; for (let x = 0; x < W; x += 2) g.fillRect(x, 120 + Math.round(Math.sin((x + cam.x * .2) * .08 + time * 2) * 1.5), 2, 2);
+    hills(g, .45, 175, 8, '#f2d99a', .03);
+  },
+  hockey(g) {
+    g.fillStyle = '#3a3f55'; g.fillRect(0, 95, W, 130);
+    for (let x = 0; x < W; x += 4) for (let y = 100; y < 160; y += 5) { const h = hash(Math.floor((x + cam.x * .3) / 4), y); if (h > .55) { g.fillStyle = ['#e63946', '#ffffff', '#1d4e89', '#ffd166'][Math.floor(h * 13) % 4]; g.fillRect(x, y, 2, 2); } }
+    g.fillStyle = '#2a2e40'; g.fillRect(0, 160, W, 64);
+    g.fillStyle = '#ddd'; for (let i = 0; i < 3; i++) { const px = ((i * 260 - cam.x * .3) % 780 + 780) % 780 - 100; g.fillRect(Math.round(px), 30, 3, 70); g.fillStyle = '#fffbe0'; g.fillRect(Math.round(px) - 8, 24, 19, 8); g.fillStyle = '#ddd'; }
+  },
+  school(g) {
+    hills(g, .2, 150, 10, '#9fd39a');
+    buildings(g, .35, 175, '#b5523b', '#ffe8a3', 3, 40, 90, 50, 90);
+    g.fillStyle = '#4f9a52'; for (let i = 0; i < 6; i++) { const px = ((i * 140 - cam.x * .5) % 840 + 840) % 840 - 60; g.beginPath(); g.arc(px, 165, 14, 0, 7); g.fill(); }
+  },
+  party(g) {
+    for (let i = 0; i < 5; i++) {
+      const a = Math.sin(time * .8 + i * 1.7) * .6, x0 = (i + .5) * W / 5;
+      g.fillStyle = ['rgba(255,93,143,.22)', 'rgba(46,196,182,.22)', 'rgba(255,209,102,.22)', 'rgba(199,125,255,.22)', 'rgba(0,187,249,.22)'][i];
+      g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + Math.sin(a) * 300 - 30, VIEW_H); g.lineTo(x0 + Math.sin(a) * 300 + 30, VIEW_H); g.fill();
+    }
+    for (let k = 0; k < 40; k++) { g.fillStyle = (Math.floor(time * 4 + k) % 3) ? 'rgba(255,255,255,.5)' : '#ff5d8f'; g.fillRect(Math.round(((hash(k, 1) * W * 2 - cam.x * .2) % W + W) % W), Math.round(hash(1, k) * 90), 1, 1); }
+    g.fillStyle = '#2a1745'; for (let x = 0; x < W; x += 6) { const h = 10 + Math.round(Math.abs(Math.sin((x + cam.x * .5) * .21)) * 10 + Math.sin(time * 6 + x) * 2); g.fillRect(x, 192 - h, 5, h); g.fillRect(x + 1, 192 - h - 4, 3, 3); }
+  },
+  uni(g) {
+    buildings(g, .2, 160, '#aab4c2', null, 5, 30, 60, 60, 120);
+    buildings(g, .4, 185, '#8c939e', '#dfe8f2', 9, 50, 100, 60, 100);
+  },
+  hamburg(g) {
+    hills(g, .1, 140, 4, '#9bb3c8');
+    const ex = 700 - cam.x * .3;                                      // Elbphilharmonie
+    if (ex > -140 && ex < W + 40) { g.fillStyle = '#8a4a36'; g.fillRect(Math.round(ex), 110, 120, 70); g.fillStyle = '#cfe3f3';
+      for (let x = 0; x < 120; x += 2) { const top = 70 + Math.round(Math.abs(Math.sin(x * .05)) * 12); g.fillRect(Math.round(ex) + x, top, 2, 110 - top); } }
+    buildings(g, .35, 180, '#a5432f', '#ffd38a', 11, 40, 70, 40, 70);
+    g.fillStyle = '#4a6f8f'; g.fillRect(0, 184, W, 40);
+    g.fillStyle = '#6f93b3'; for (let x = 0; x < W; x += 3) g.fillRect(x, 186 + Math.round(Math.sin((x + cam.x * .5) * .1 + time * 2)), 2, 1);
+  },
+  helsinki(g) {
+    for (let k = 0; k < 50; k++) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(Math.round(((hash(k, 3) * W * 2 - cam.x * .05) % W + W) % W), Math.round(hash(3, k) * 110), 1, 1); }
+    for (let b = 0; b < 3; b++) { g.fillStyle = ['rgba(80,255,170,.18)', 'rgba(80,220,255,.13)', 'rgba(160,255,120,.12)'][b];
+      for (let x = 0; x < W; x += 2) { const y = 40 + b * 12 + Math.sin((x + cam.x * .1) * .015 + time * .6 + b) * 14; g.fillRect(x, Math.round(y), 2, 18 + Math.round(Math.sin(x * .05 + time) * 6)); } }
+    const dx = 520 - cam.x * .25;                                     // Dom
+    if (dx > -80 && dx < W + 20) { g.fillStyle = '#e8eef5'; g.fillRect(Math.round(dx), 110, 60, 60); g.fillRect(Math.round(dx) + 22, 92, 16, 20);
+      g.fillStyle = '#5fa88a'; g.beginPath(); g.arc(Math.round(dx) + 30, 92, 9, Math.PI, 0); g.fill(); g.fillRect(Math.round(dx) + 4, 102, 8, 8); g.fillRect(Math.round(dx) + 48, 102, 8, 8); }
+    hills(g, .4, 175, 9, '#e3eef8');
+    g.fillStyle = '#fff'; for (let k = 0; k < 40; k++) { const sx = ((hash(k, 7) * 600 + time * 10 - cam.x * .6) % W + W) % W, sy = ((hash(7, k) * 300 + time * (18 + k % 7)) % VIEW_H); g.fillRect(Math.round(sx), Math.round(sy), 1, 1); }
+  },
+};
+
+/* ---------- Zeichnen ---------- */
+function render() {
+  const g = bctx, def = LEVELS[levelIdx], th = THEMES[def.theme];
+  const grad = g.createLinearGradient(0, 0, 0, VIEW_H);
+  grad.addColorStop(0, th.sky[0]); grad.addColorStop(1, th.sky[1]);
+  g.fillStyle = grad; g.fillRect(0, 0, W, VIEW_H);
+  BG[def.theme](g);
+  if (!lvl) return blit();
+  const ox = Math.round(cam.x);
+  g.save(); g.translate(-ox, 0);
+  const x0 = Math.max(0, Math.floor(ox / T)), x1 = Math.min(lvl.w - 1, Math.ceil((ox + W) / T));
+
+  for (let y = 0; y < lvl.h; y++) for (let x = x0; x <= x1; x++) {
+    const t = lvl.tiles[y][x], px = x * T, py = y * T;
+    if (t === '#') {
+      const topOpen = y === 0 || !'#=~'.includes(lvl.tiles[y - 1][x]);
+      g.fillStyle = th.body; g.fillRect(px, py, T, T);
+      g.fillStyle = th.speck;
+      for (let k = 0; k < 4; k++) g.fillRect(px + Math.floor(hash(x, y * 7 + k) * 14), py + Math.floor(hash(x * 3 + k, y) * 14), 2, 2);
+      if (topOpen) { g.fillStyle = th.top; g.fillRect(px, py, T, 4); g.fillStyle = th.speck; g.fillRect(px, py + 4, T, 1); }
+    } else if (t === '=') {
+      g.fillStyle = th.block; g.fillRect(px, py, T, T);
+      g.fillStyle = th.blockTop; g.fillRect(px, py, T, 3);
+      g.fillStyle = th.blockDark; g.fillRect(px, py + T - 2, T, 2);
+      if (th.brick) { g.fillRect(px, py + 8, T, 1); g.fillRect(px + ((y % 2) ? 4 : 11), py + 3, 1, 5); g.fillRect(px + ((y % 2) ? 11 : 4), py + 9, 1, 5); }
+      else g.fillRect(px + T - 1, py, 1, T);
+    } else if (t === '~') {
+      g.fillStyle = th.ice || '#bdf0ff'; g.fillRect(px, py, T, T);
+      g.fillStyle = '#ffffff'; g.fillRect(px + 2, py + 2, 5, 1); g.fillRect(px + 9, py + 6, 3, 1);
+      g.fillStyle = '#8fd8f0'; g.fillRect(px, py + T - 2, T, 2);
+    } else if (t === 'L') {
+      g.globalAlpha = .75;
+      for (let k = 0; k < 4; k++) { g.fillStyle = (k + y) % 2 ? '#222' : '#f4d35e'; g.fillRect(px + 2, py + k * 4, 12, 4); }
+      g.globalAlpha = 1;
+      if (y === 7) { g.fillStyle = '#fff'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.fillText('LK', px + 8, py - 2); }
+    } else if (GROUP_COLORS[t]) {
+      g.globalAlpha = lvl.gateOpen[t] ? .2 : 1;
+      g.fillStyle = '#3a3350'; g.fillRect(px + 2, py, 12, T);
+      g.fillStyle = GROUP_COLORS[t]; for (let b = 0; b < 3; b++) g.fillRect(px + 3 + b * 4, py, 2, T);
+      g.globalAlpha = 1;
+    }
+  }
+  for (const p of lvl.plates) {
+    const px = p.x * T, py = p.y * T + T;
+    g.fillStyle = '#4a4458'; g.fillRect(px + 1, py - 2, T - 2, 2);
+    g.fillStyle = GROUP_COLORS[p.group]; g.fillRect(px + 2, py - (p.pressed ? 3 : 5), T - 4, p.pressed ? 1 : 3);
+  }
+  for (const cp of lvl.checkpoints) {
+    const px = cp.x * T + 6, py = cp.y * T;
+    g.fillStyle = '#ddd'; g.fillRect(px, py - 10, 2, 26);
+    g.fillStyle = cp.on ? '#5ec26a' : '#e63946'; g.fillRect(px + 2, py - 10 + (cp.on ? 0 : 0), 8, 6);
+  }
+  for (const it of lvl.items) {
+    if (it.taken) continue;
+    const bob = Math.round(Math.sin(time * 3 + it.x) * 1.5), px = it.x * T, py = it.y * T + bob;
+    const ch = it.type === 'c' ? def.items[it.v] : it.type === 'v' ? '💧' : '🎁';
+    g.drawImage(emo(ch), px, py);
+  }
+  if (lvl.goal && (!lvl.boss || lvl.bossDown)) {
+    const px = lvl.goal.x * T - 8, py = lvl.goal.y * T - 16 + Math.round(Math.sin(time * 2) * 1);
+    g.drawImage(emo(def.goal, 24, 32), px, py);
+  }
+  const ed = def.enemy;
+  for (const e of lvl.enemies) {
+    if (!e.alive) continue;
+    const fl = e.vx > 0;
+    let spr; if (ed.look) { ed._spr = ed._spr || charSprites(ed.look); spr = ed._spr[Math.floor(time * 6) % 2]; } else spr = emo(ed.emoji, 13, 16);
+    const dx = Math.round(e.x) - (ed.look ? 1 : 2), dy = Math.round(e.y) - (ed.look ? 0 : 3);
+    if (!ed.fly) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(dx + 2, dy + spr.height - 1, 12, 2); }
+    if (ed.look ? fl : !fl) { g.save(); g.translate(dx + spr.width, dy); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore(); }
+    else g.drawImage(spr, dx, dy);
+  }
+  const b = lvl.boss;
+  if (b && b.hp > 0 && !(b.inv > 0 && Math.floor(time * 12) % 2)) {
+    if (b.vx > 0) { g.save(); g.translate(Math.round(b.x) - 1 + 16, Math.round(b.y)); g.scale(-1, 1); g.drawImage(BOSS_SPR, 0, 0); g.restore(); }
+    else g.drawImage(BOSS_SPR, Math.round(b.x) - 1, Math.round(b.y));
+  }
+  g.font = 'bold 10px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const s of lvl.shots) { g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, s.y, 5, 0, 7); g.fill(); g.fillStyle = '#be1e3c'; g.fillText('∫∑π∂√∞'[s.g], s.x, s.y + 1); }
+  g.textBaseline = 'alphabetic';
+
+  const me = meIdx();
+  chars.map((c, i) => [c, i]).sort((a, b) => (a[1] === me) - (b[1] === me)).forEach(([c, i]) => {
+    if (c.inv > 0 && Math.floor(time * 14) % 2) return;
+    const frame = c.anim > 0 && Math.floor(c.anim * 8) % 2 ? 1 : 0;
+    const spr = c.spr[frame];
+    let sx = Math.round(c.x + c.ox), sy = Math.round(c.y);
+    if (def.pegel && c.pegel >= 3) sx += Math.round(Math.sin(time * 5) * 1.5);
+    if (c.facing < 0) { g.save(); g.translate(sx + 12, sy); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore(); }
+    else g.drawImage(spr, sx, sy);
+    if (i === me && state === 'play') {
+      const ay = sy - 7 + Math.round(Math.sin(time * 6)), ax = sx + 3;
+      g.fillStyle = '#ffffff'; g.fillRect(ax, ay, 6, 2); g.fillRect(ax + 1, ay + 2, 4, 1); g.fillRect(ax + 2, ay + 3, 2, 1);
+    }
+  });
+  particles.forEach(p => { g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.color; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); });
+  g.globalAlpha = 1;
+  g.restore();
+  confetti.forEach(p => { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 3, Math.sin(time * 8 + p.r) > 0 ? 3 : 1); });
+  blit();
+}
+function blit() { ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, W, VIEW_H, 0, 0, canvas.width, canvas.height); }
+
+function resize() {
+  const vw = window.innerWidth, vh = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
+  W = Math.max(240, Math.round(VIEW_H * vw / vh));
+  buf.width = W; buf.height = VIEW_H; bctx.imageSmoothingEnabled = false;
+  if (lvl) cam.x = clampCam(cam.x);
+}
+
+/* ---------- HUD, Dialog, Toast ---------- */
+function updateHud() {
+  if (!lvl) return;
+  const d = LEVELS[levelIdx], me = chars[meIdx()];
+  let q = `${d.chapter}: ${d.name}<small>${d.goalText}`;
+  if (lvl.total) q += ` · ${d.items[0]} ${Math.min(lvl.got, lvl.total)}/${lvl.total}`;
+  if (lvl.boss) q += ` · ${d.boss.name}: ${'❤️'.repeat(Math.max(0, lvl.boss.hp)) || '✔️'}`;
+  $('hud-left').innerHTML = q + '</small>';
+  let r = `${NET.role === 'solo' ? 'Du steuerst' : 'Du spielst'}: ${me.name}`;
+  if (d.pegel) r += `<small>Pegel: ${'🍹'.repeat(me.pegel)}${'▫️'.repeat(Math.max(0, 3 - me.pegel))}</small>`;
+  if (NET.role !== 'solo') r += `<small>🟢 online zu zweit</small>`;
+  $('hud-right').innerHTML = r;
+}
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+}
+function hint(msg) { if (hintCooldown <= 0) { toast(msg); hintCooldown = 2; } }
+
+let typing = null, fullText = '', shownKey = '';
+function startDialog(kind, onDone) {
+  dlg = { kind, idx: 0, onDone }; setState('dialog'); showLine(kind, 0); broadcastState();
+}
+function showLine(kind, idx) {
+  const l = (LEVELS[levelIdx][kind] || [])[idx]; if (!l) return;
+  const key = levelSeq + kind + idx; if (key === shownKey) return; shownKey = key;
+  const d = LEVELS[levelIdx];
+  $('dlg-who').textContent = l.who === 'hero' ? CONFIG.heroName : l.who === 'partner' ? d.partner.name : l.who === 'boss' ? d.boss.name : '';
+  fullText = fmt(l.text); let n = 0; $('dlg-text').textContent = '';
+  $('dialog').classList.add('show'); $('tapcatch').classList.add('show');
+  clearInterval(typing);
+  typing = setInterval(() => { n++; $('dlg-text').textContent = fullText.slice(0, n); if (n >= fullText.length) { clearInterval(typing); typing = null; } }, 22);
+}
+function advanceDialog() {                  // nur Host / Solo
+  if (!dlg) return;
+  const lines = LEVELS[levelIdx][dlg.kind] || [];
+  dlg.idx++;
+  if (dlg.idx >= lines.length) { const f = dlg.onDone; dlg = null; shownKey = ''; f && f(); }
+  else { showLine(dlg.kind, dlg.idx); broadcastState(); }
+}
+$('tapcatch').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (typing) { clearInterval(typing); typing = null; $('dlg-text').textContent = fullText; return; }
+  if (NET.role === 'client') netSend({ t: 'adv' }); else advanceDialog();
+});
+
+function showEnd() {
+  setState('end'); if (isAuth()) save(0); broadcastState();
+  $('end-h').textContent = fmt(CONFIG.endTitle); $('end-p').textContent = fmt(CONFIG.endMessage);
+  $('end').classList.add('show');
+}
+
+/* ---------- Netzwerk (2 Geräte) ----------
+   Host = Geburtstagskind (steuert Heldin, verwaltet die Welt), Client = Partner/in.
+   Verbindung direkt zwischen den Handys über WebRTC (PeerJS). */
+function netSend(m) { try { if (NET.conn) NET.conn.send(m); } catch (e) {} }
+function broadcastState() {
+  if (NET.role !== 'host') return;
+  netSend({ t: 's', st: state, li: levelIdx, seq: levelSeq, dk: dlg ? dlg.kind : null, di: dlg ? dlg.idx : 0 });
+}
+function netTick(dt) {
+  if (NET.role === 'solo' || !lvl) return;
+  NET.sendT -= dt; NET.worldT -= dt; NET.stateT -= dt;
+  if (NET.sendT <= 0 && state === 'play') {
+    NET.sendT = 0.05; const c = chars[meIdx()];
+    netSend({ t: 'c', seq: levelSeq, x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, f: c.facing, a: c.anim > 0 ? 1 : 0, i: c.inv > 0 ? 1 : 0, p: c.pegel });
+  }
+  if (NET.role === 'host') {
+    if (NET.stateT <= 0) { NET.stateT = 1; broadcastState(); }
+    if (NET.worldT <= 0 && state === 'play') {
+      NET.worldT = 0.066;
+      netSend({ t: 'w', seq: levelSeq, it: lvl.items.map(i => i.taken ? 1 : 0).join(''), g: lvl.gateOpen, n: lvl.got,
+        en: lvl.enemies.map(e => [Math.round(e.x), Math.round(e.y), e.alive ? 1 : 0, Math.sign(e.vx)]),
+        b: lvl.boss ? [Math.round(lvl.boss.x), Math.round(lvl.boss.y), lvl.boss.hp, lvl.boss.inv > 0 ? 1 : 0, Math.sign(lvl.boss.vx)] : null,
+        bd: lvl.bossDown, sh: lvl.shots.map(s => [Math.round(s.x), Math.round(s.y), s.g]),
+        pl: lvl.plates.map(p => p.pressed ? 1 : 0).join('') });
+    }
+  }
+}
+function onNet(m) {
+  if (!m || !m.t) return;
+  if (m.t === 'c') {
+    if (m.seq !== levelSeq || !lvl) return;
+    const c = chars[NET.role === 'host' ? 1 : 0];
+    c.tx = m.x; c.ty = m.y; c.facing = m.f; c.anim = m.a ? (c.anim || 0.01) + 0.016 : 0; c.inv = m.i ? 0.2 : 0;
+    if (c.pegel !== m.p) { c.pegel = m.p; }
+    return;
+  }
+  if (NET.role === 'host') {
+    if (m.t === 'take') { const it = lvl.items[m.j]; if (it && !it.taken) { it.taken = true; if (it.type === 'c') lvl.got++; if (it.type === 'v') it.back = 10; updateHud(); } }
+    else if (m.t === 'stomp') { const e = lvl.enemies[m.j]; if (e) e.alive = false; }
+    else if (m.t === 'boss') hitBoss();
+    else if (m.t === 'adv') { if (state === 'dialog') advanceDialog(); }
+    else if (m.t === 'again') { $('end').classList.remove('show'); startLevel(0); }
+    else if (m.t === 'hello') broadcastState();
+  } else {
+    if (m.t === 's') applyHostState(m);
+    else if (m.t === 'w' && m.seq === levelSeq && lvl) applyWorld(m);
+  }
+}
+function applyHostState(m) {
+  $('title').classList.remove('show'); $('lobby').classList.remove('show');
+  if (m.seq !== levelSeq) { levelSeq = m.seq; loadLevel(m.li); shownKey = ''; }
+  if (m.st === 'end') { if (state !== 'end') showEnd(); return; }
+  $('end').classList.remove('show');
+  if (m.st === 'dialog' && m.dk) { if (state !== 'dialog') setState('dialog'); showLine(m.dk, m.di); }
+  else if (m.st !== state) { setState(m.st); if (m.st === 'wait') SFX.win(); }
+}
+function applyWorld(m) {
+  m.it.split('').forEach((v, j) => { const it = lvl.items[j]; if (it) it.taken = v === '1'; });
+  Object.assign(lvl.gateOpen, m.g);
+  lvl.got = m.n;
+  m.en.forEach((a, j) => { const e = lvl.enemies[j]; if (e) { e.x = a[0]; e.y = a[1]; e.alive = !!a[2]; e.vx = a[3]; } });
+  if (m.b && lvl.boss) Object.assign(lvl.boss, { x: m.b[0], y: m.b[1], hp: m.b[2], inv: m.b[3] ? 0.5 : 0, vx: m.b[4] });
+  if (m.bd && !lvl.bossDown) { lvl.bossDown = true; toast('Prof. Langemann besiegt! 🎓'); }
+  lvl.shots = m.sh.map(s => ({ x: s[0], y: s[1], g: s[2] }));
+  m.pl.split('').forEach((v, j) => { if (lvl.plates[j]) lvl.plates[j].pressed = v === '1'; });
+  updateHud();
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+const TEST_NET = new URLSearchParams(location.search).get('net') === 'bc';
+function lobbyMsg(t) { $('lobby-msg').textContent = t; }
+function randCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+
+async function hostOnline() {
+  $('title').classList.remove('show'); $('lobby').classList.add('show');
+  $('lobby-host').style.display = ''; $('lobby-join').style.display = 'none'; $('lobby-code').textContent = '····';
+  lobbyMsg('Verbinde …');
+  if (TEST_NET) { const ch = new BroadcastChannel('lebensreise'); NET.bc = ch; $('lobby-code').textContent = 'TEST'; lobbyMsg('Warte auf Mitspieler/in …');
+    ch.onmessage = e => { if (e.data.hello && !NET.conn) { ch.postMessage({ welcome: 1 }); onConnected(bcWrap(ch, 'h'), 'host'); } }; return; }
+  try { if (!window.Peer) await loadScript(PEERJS_URL); } catch (e) { lobbyMsg('Online-Modus konnte nicht geladen werden (keine Internetverbindung?).'); return; }
+  const code = randCode();
+  try { NET.peer = new Peer(PEER_PREFIX + code, { debug: 0 }); } catch (e) { lobbyMsg('Online-Modus wird hier nicht unterstützt.'); return; }
+  NET.peer.on('open', () => { $('lobby-code').textContent = code; lobbyMsg('Warte auf Mitspieler/in …'); });
+  NET.peer.on('connection', conn => {
+    if (NET.conn) { conn.close(); return; }
+    conn.on('open', () => onConnected(conn, 'host'));
+  });
+  NET.peer.on('error', err => {
+    if (err.type === 'unavailable-id') { NET.peer.destroy(); hostOnline(); }
+    else if (!NET.conn) lobbyMsg('Fehler: ' + err.type + ' – nochmal versuchen?');
+  });
+}
+function showJoin() {
+  $('title').classList.remove('show'); $('lobby').classList.add('show');
+  $('lobby-host').style.display = 'none'; $('lobby-join').style.display = ''; lobbyMsg('');
+}
+async function joinOnline(code) {
+  code = (code || '').trim().toUpperCase();
+  if (TEST_NET) { const ch = new BroadcastChannel('lebensreise'); NET.bc = ch;
+    ch.onmessage = e => { if (e.data.welcome && !NET.conn) onConnected(bcWrap(ch, 'c'), 'client'); }; ch.postMessage({ hello: 1 }); lobbyMsg('Verbinde …'); return; }
+  if (code.length !== 4) { lobbyMsg('Der Code hat 4 Buchstaben.'); return; }
+  lobbyMsg('Verbinde …');
+  try { if (!window.Peer) await loadScript(PEERJS_URL); } catch (e) { lobbyMsg('Online-Modus konnte nicht geladen werden (keine Internetverbindung?).'); return; }
+  try { NET.peer = new Peer(undefined, { debug: 0 }); } catch (e) { lobbyMsg('Online-Modus wird hier nicht unterstützt.'); return; }
+  NET.peer.on('open', () => {
+    const conn = NET.peer.connect(PEER_PREFIX + code, { reliable: true });
+    conn.on('open', () => onConnected(conn, 'client'));
+    setTimeout(() => { if (!NET.conn) lobbyMsg('Keine Verbindung – stimmt der Code? Seid ihr beide online?'); }, 12000);
+  });
+  NET.peer.on('error', err => lobbyMsg(err.type === 'peer-unavailable' ? 'Code nicht gefunden.' : 'Fehler: ' + err.type));
+}
+function bcWrap(ch, me) {
+  const h = {};
+  ch.onmessage = e => { if (e.data.m && e.data.from !== me) h.data && h.data(e.data.m); if (e.data.bye && e.data.from !== me) h.close && h.close(); };
+  return { send: m => ch.postMessage({ from: me, m }), on: (ev, fn) => { h[ev] = fn; }, close: () => ch.postMessage({ from: me, bye: 1 }) };
+}
+function onConnected(conn, role) {
+  NET.conn = conn; NET.role = role;
+  document.body.classList.remove('solo');
+  conn.on('data', onNet);
+  conn.on('close', onDisconnect);
+  conn.on('error', onDisconnect);
+  $('lobby').classList.remove('show');
+  unlockAudio();
+  if (role === 'host') startLevel(loadSave());
+  else { lobbyMsg(''); netSend({ t: 'hello' }); toast('Verbunden! 🎉'); }
+}
+function onDisconnect() {
+  if (!NET.conn) return;
+  const wasHost = NET.role === 'host';
+  NET.conn = null; NET.role = 'solo'; document.body.classList.add('solo');
+  chars.forEach(c => { c.tx = c.ty = null; });
+  if (wasHost) { toast('Verbindung weg – du steuerst jetzt beide (⇄)'); updateHud(); }
+  else { setState('title'); $('dialog').classList.remove('show'); $('end').classList.remove('show'); $('title').classList.add('show'); toast('Verbindung getrennt'); }
+}
+
+/* ---------- Eingabe ---------- */
+(function () {
+  const pad = $('dpad'); let pid = null;
+  const set = e => {
+    const r = pad.getBoundingClientRect(), right = e.clientX > r.left + r.width / 2;
+    input.left = !right; input.right = right;
+    $('dl').classList.toggle('down', !right); $('dr').classList.toggle('down', right);
+  };
+  const end = e => { if (e.pointerId !== pid) return; pid = null; input.left = input.right = false; $('dl').classList.remove('down'); $('dr').classList.remove('down'); };
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try { pad.setPointerCapture(pid); } catch (_) {} set(e); });
+  pad.addEventListener('pointermove', e => { if (e.pointerId === pid) set(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => pad.addEventListener(t, end));
+})();
+function bindBtn(el, down, up) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('down'); down(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, () => { el.classList.remove('down'); up && up(); }));
+}
+bindBtn($('jump'), () => { input.jumpHeld = true; input.jumpPressed = true; }, () => { input.jumpHeld = false; });
+bindBtn($('swap'), swapChar);
+const KEYS = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (KEYS[e.key]) input[KEYS[e.key]] = true;
+  if ([' ', 'ArrowUp', 'w'].includes(e.key) && !e.repeat) {
+    if (state === 'play') { input.jumpHeld = true; input.jumpPressed = true; }
+    else if (state === 'dialog') $('tapcatch').dispatchEvent(new PointerEvent('pointerdown'));
+  }
+  if (['Shift', 'Tab', 'e'].includes(e.key)) { e.preventDefault(); swapChar(); }
+});
+addEventListener('keyup', e => { if (KEYS[e.key]) input[KEYS[e.key]] = false; if ([' ', 'ArrowUp', 'w'].includes(e.key)) input.jumpHeld = false; });
+document.addEventListener('touchmove', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+/* ---------- Start ---------- */
+function startSolo(fromStart) { unlockAudio(); NET.role = 'solo'; document.body.classList.add('solo'); $('title').classList.remove('show'); startLevel(fromStart ? 0 : loadSave()); }
+$('btn-solo').addEventListener('click', () => startSolo(false));
+$('btn-restart').addEventListener('click', () => { save(0); startSolo(true); });
+$('btn-host').addEventListener('click', () => { unlockAudio(); hostOnline(); });
+$('btn-join').addEventListener('click', () => { unlockAudio(); showJoin(); if (TEST_NET) joinOnline('TEST'); });
+$('btn-connect').addEventListener('click', () => joinOnline($('join-code').value));
+$('btn-cancel').addEventListener('click', () => {
+  try { NET.peer && NET.peer.destroy(); } catch (e) {} NET.peer = null;
+  $('lobby').classList.remove('show'); $('title').classList.add('show');
+});
+$('btn-again').addEventListener('click', () => {
+  if (NET.role === 'client') { netSend({ t: 'again' }); return; }
+  $('end').classList.remove('show'); unlockAudio(); startLevel(0);
+});
+
+$('title-h').textContent = fmt(CONFIG.title);
+$('title-sub').textContent = fmt(CONFIG.subtitle);
+document.title = fmt(CONFIG.title);
+if (loadSave() > 0) { $('btn-restart').style.display = ''; $('btn-solo').textContent = `▶ Weiterspielen (Quest ${loadSave() + 1})`; }
+
+(function () {                                  // Home-Bildschirm-Icon
+  const c = document.createElement('canvas'); c.width = c.height = 180; const g = c.getContext('2d');
+  g.fillStyle = '#1b1430'; g.fillRect(0, 0, 180, 180);
+  g.font = '120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎂', 90, 98);
+  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL(); document.head.appendChild(l);
+})();
+
+addEventListener('resize', resize);
+resize();
+loadLevel(0);
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!(window.innerHeight > window.innerWidth) || NET.role !== 'solo') {
+    acc += dt; while (acc >= STEP) { update(STEP); acc -= STEP; }
+  }
+  render(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__game = { get state() { return state; }, get lvl() { return lvl; }, get chars() { return chars; }, get net() { return NET; },
+  get levelIdx() { return levelIdx; }, get seq() { return levelSeq; }, input, startLevel, swapChar, advanceDialog, LEVELS };
+</script>
+</body>
+</html>
