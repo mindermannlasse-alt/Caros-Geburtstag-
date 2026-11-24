@@ -1,6 +1,6 @@
 # Lebensreise – Jump & Run zum 26. Geburtstag
 
-Ein Browser-Spiel fürs Handy in einer einzigen Datei (`index.html`). Es gibt 7 Quests, eine pro Lebensabschnitt.
+Ein Browser-Spiel fürs Handy in einer einzigen Datei (`index.html`). Es gibt 8 Quests, eine pro Lebensabschnitt, plus 2 Minispiele (1 gegen 1).
 Die Heldin wird von Quest zu Quest älter, und in jeder Quest ist eine andere zweite Figur dabei.
 Man kann **allein** spielen und dann zwischen den Figuren wechseln (⇄) oder **zu zweit auf zwei Handys**.
 
@@ -13,13 +13,21 @@ Man kann **allein** spielen und dann zwischen den Figuren wechseln (⇄) oder **
 | 5 | TU Braunschweig | Lotti | Boss mit 2 Phasen: IngMa A (3 Treffer), danach Wutanfall und IngMa B mit Integral-Regen (3 Treffer) |
 | 6 | Cafés in Hamburg | Lasse | Klassisches Jump & Run: Kuchen & Franzbrötchen, Möwen, Checkpoints |
 | 7 | Erasmus in Helsinki | *Giulia* (Platzhalter) | Zutaten zum Topf tragen (über Eis), Lohikeitto umrühren (Minispiel), dann in die Sauna |
+| 8 | Der 26. Geburtstag | Lasse | 26 Kerzen sammeln, Freunde gratulieren unterwegs, an der Torte beide ✋ gedrückt halten = auspusten |
+
+**Minispiele (optional):**
+- 🎣 **Käscher-Duell:** In Dänemark fragt mitten im Level eine Krabbe. Rot gegen Blau, die Käscher pendeln automatisch, WERFEN fängt die Fische vor dem Käscher. Allein spielt der Computer Blau, außer jemand tippt den blauen Knopf.
+- 🥅 **Elfmeterschießen:** Nach der Hockey-Quest fragt die Mitspielerin. Caro schießt per Wischen nach oben (Richtung und Höhe), die zweite Person hält mit ◀ ▶ ⤒. Allein hält der Computer.
+
+Nach dem Durchspielen (bzw. für alle erreichten Quests) gibt es auf dem Titelbildschirm **„Quest oder Minispiel wählen“**. Im Spiel: ⏸ Pause (Quest wählen, Ton, Titel), 😊 Emotes.
 
 Steuerung: ◀ ▶ laufen · SPRUNG (in der Luft nochmal = Doppelsprung, nur Heldin) · ✋ Aktion (aufheben/abgeben/schießen/brauen; leuchtet gelb, wenn etwas geht) · ⇄ Figur wechseln (nur allein)
 
 ## Noch anpassen
-- `CONFIG.heroName` – der Name des Geburtstagskinds (aktuell „Anna“)
+- `CONFIG.heroName` – der Name des Geburtstagskinds (aktuell „Caro“)
 - `CONFIG.endMessage` – deine Nachricht auf dem Schlussbildschirm
-- In `LEVELS`: die Namen der Hockey-Mitspielerin und der Italienerin (`partner: { name: … }`)
+- In `LEVELS`: die Namen der Hockey-Mitspielerin und der Italienerin (`partner: { name: … }`, in Quest 8 zusätzlich unter `friends`)
+- Glückwunsch-Texte der Freunde in Quest 8 (`friends`)
 - Aussehen in `LOOK` (Haarfarbe, Frisur, Kleidung je Quest), Texte in `intro` / `outro`
 
 ## Online stellen (GitHub Pages)
@@ -36,12 +44,20 @@ Steuerung: ◀ ▶ laufen · SPRUNG (in der Luft nochmal = Doppelsprung, nur Hel
 Technik: Die Handys verbinden sich direkt per WebRTC über PeerJS. Für die Vermittlung wird dessen kostenloser
 öffentlicher Server genutzt, ein eigener Server ist nicht nötig.
 - Im **selben WLAN** klappt es am zuverlässigsten. Über Mobilfunk kann es je nach Netz scheitern.
-- Wird die App auf einem Handy in den Hintergrund geschickt, reißt die Verbindung ab. Das Geburtstagskind spielt dann allein weiter (⇄), die zweite Person tritt neu bei.
+- Reißt die Verbindung ab (z. B. App kurz im Hintergrund), versucht das zweite Handy automatisch wieder beizutreten. Der Code bleibt gleich, und es geht an derselben Stelle weiter. Solange spielt das Geburtstagskind allein weiter (⇄).
 - Der Spielstand liegt auf dem Gerät des Geburtstagskinds.
+
+## Stabilere Verbindung über Mobilfunk (optional, ca. 10 Minuten)
+Im selben WLAN braucht ihr das nicht. Über Mobilfunk scheitert die direkte Verbindung manchmal, dann hilft ein TURN-Server als Umleitung:
+1. Kostenloses Konto bei **Metered Open Relay** anlegen (metered.ca/tools/openrelay, 20 GB/Monat gratis, dieses Spiel braucht nur wenige MB).
+2. Im Dashboard eine App anlegen und die **„TURN Credentials“-URL mit API-Key** kopieren.
+3. In `index.html` bei `CONFIG.turnCredentialsUrl: ''` einfügen und neu hochladen.
+Hinweis: Der Key steht dann öffentlich im Repo. Für ein privates Geschenk ist das unkritisch, im schlimmsten Fall verbraucht jemand euer Gratis-Kontingent.
 
 ## Karten-Zeichen
 `#` Boden · `=` Block · `~` Eis · `w` Wasser (gefährlich) · `L` LK-Tür (nur Heldin) · `c` Sammelobjekt · `v` Trinkwasser · `*` Bonus ·
 `s` Tragbares Objekt · `S` Baustelle · `K` Kessel/Topf · `H` Durchreiche · `k` Krabben-Plattform · `n` Party-Gast · `o` Ball · `g` Torhüterin ·
+`q` Minispiel-Krabbe · `f` Freund/in (gratuliert) ·
 `e` Gegner · `P` Boss · `F` Checkpoint · `Z` Ziel · `@` / `&` Start · `1 2 3` Platte → Tor `A B C`
 
 Jede Karte hat 14 Zeilen. Einfacher Sprung: ca. 2 Kacheln hoch und 3 weit. Doppelsprung (nur Heldin): ca. 4–5 Kacheln hoch.
