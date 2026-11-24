@@ -107,6 +107,40 @@
   #toast.show { opacity: 1; }
   #flash { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .4s; }
 
+  /* Emotes, Pause, Auswahl, Minispiele */
+  #topbtns { position: absolute; top: calc(env(safe-area-inset-top) + 62px); right: calc(env(safe-area-inset-right) + 12px); display: none; gap: 8px; z-index: 12; }
+  .playing #topbtns { display: flex; }
+  .tbtn { width: 40px; height: 40px; border-radius: 12px; background: rgba(20,12,40,.66); border: 2px solid rgba(255,255,255,.3);
+    color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 0; }
+  #emotes { position: absolute; top: calc(env(safe-area-inset-top) + 108px); right: calc(env(safe-area-inset-right) + 12px); display: none; gap: 6px; z-index: 12;
+    background: rgba(20,12,40,.85); border: 2px solid rgba(255,255,255,.35); border-radius: 14px; padding: 6px; }
+  #emotes.show { display: flex; }
+  #emotes button { font-size: 26px; background: none; border: none; padding: 2px 6px; }
+  #select { background: rgba(27,20,48,.94); z-index: 30; }
+  #select .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; width: min(820px, 100%); max-height: 70vh; overflow-y: auto; }
+  #select .mbtn { min-width: 0; font-size: 14px; text-align: left; }
+  #select .mbtn small { display: block; font-weight: 500; opacity: .8; font-size: 11px; }
+  #pause { z-index: 30; }
+  #pause .col { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  #reconnect { background: rgba(27,20,48,.88); z-index: 40; }
+  #chosen { margin-top: 10px; font-size: 14px; color: #ffd166; min-height: 1.2em; }
+  #mini-ui { display: none; }
+  .mini #mini-ui { display: block; }
+  #mini-hud { position: absolute; top: calc(env(safe-area-inset-top) + 8px); left: 50%; transform: translateX(-50%); text-align: center;
+    background: rgba(20,12,40,.7); border: 2px solid rgba(255,255,255,.3); border-radius: 12px; padding: 5px 14px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+  #mini-hud small { display: block; font-weight: 500; font-size: 12px; opacity: .85; }
+  #mini-msg { position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%); font-size: 42px; font-weight: 900;
+    text-shadow: 0 3px 0 #000, 0 0 12px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; }
+  .mbig { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 12px); width: 96px; height: 96px; opacity: .85; border-radius: 50%;
+    border: 4px solid rgba(255,255,255,.7); color: #fff; font-weight: 900; font-size: 18px; display: none; align-items: center; justify-content: center; touch-action: none; }
+  .mbig.down { filter: brightness(1.3); transform: scale(.95); }
+  #mf-red { left: calc(env(safe-area-inset-left) + 16px); background: rgba(230,57,70,.75); }
+  #mf-blue { right: calc(env(safe-area-inset-right) + 16px); background: rgba(29,78,216,.75); }
+  .kbtn { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 18px); width: 78px; height: 78px; border-radius: 50%; display: none;
+    background: rgba(29,78,216,.6); border: 3px solid rgba(255,255,255,.6); color: #fff; font-size: 28px; align-items: center; justify-content: center; touch-action: none; }
+  .kbtn.down { background: rgba(29,78,216,.95); }
+  #mp-left { left: calc(env(safe-area-inset-left) + 16px); } #mp-right { left: calc(env(safe-area-inset-left) + 104px); }
+  #mp-jump { right: calc(env(safe-area-inset-right) + 16px); width: 92px; height: 92px; }
   #rotate { position: absolute; inset: 0; background: #1b1430; display: none; z-index: 50;
     align-items: center; justify-content: center; flex-direction: column; font-size: 18px; text-align: center; padding: 30px; }
   #rotate .phone { font-size: 56px; animation: turn 2s infinite; margin-bottom: 14px; }
@@ -136,6 +170,13 @@
   <button class="mbtn primary" id="mg-btn">JETZT!</button>
 </div>
 
+<div id="topbtns"><button class="tbtn" id="btn-emo">😊</button><button class="tbtn" id="btn-pause">⏸</button></div>
+<div id="emotes"><button>❤️</button><button>😂</button><button>👋</button><button>🎉</button><button>😱</button><button>👍</button></div>
+<div id="mini-ui">
+  <div id="mini-hud"></div><div id="mini-msg"></div>
+  <div class="mbig" id="mf-red">WERFEN</div><div class="mbig" id="mf-blue">WERFEN</div>
+  <div class="kbtn" id="mp-left">◀</div><div class="kbtn" id="mp-right">▶</div><div class="kbtn" id="mp-jump">⤒</div>
+</div>
 <div id="flash"></div>
 <div id="tapcatch"></div>
 <div id="dialog"><div id="dlg-who"></div><div id="dlg-text"></div><div id="dlg-next">▶ tippen</div></div>
@@ -149,7 +190,32 @@
     <button class="mbtn" id="btn-host">👥 Zu zweit: Spiel erstellen</button>
     <button class="mbtn" id="btn-join">🔗 Zu zweit: Beitreten</button>
   </div>
+  <div id="chosen"></div>
+  <button class="small-btn" id="btn-select" style="display:none">📜 Quest oder Minispiel wählen</button>
   <button class="small-btn" id="btn-restart" style="display:none">Von vorne beginnen (Quest 1)</button>
+</div>
+
+<div class="overlay" id="select">
+  <h2 style="margin:0 0 10px">Quest oder Minispiel wählen</h2>
+  <div class="grid" id="select-grid"></div>
+  <button class="small-btn" id="select-close">Zurück</button>
+</div>
+
+<div class="panel" id="pause">
+  <div style="font-size:20px;font-weight:800">Pause</div>
+  <div class="col">
+    <button class="mbtn primary" id="p-resume">▶ Weiter</button>
+    <button class="mbtn" id="p-select">📜 Quest wählen</button>
+    <button class="mbtn" id="p-sound">🔊 Ton: an</button>
+    <button class="mbtn" id="p-title">🏠 Zum Titel</button>
+  </div>
+</div>
+
+<div class="overlay" id="reconnect">
+  <div style="font-size:22px;font-weight:800">Verbindung verloren 📡</div>
+  <p id="reconnect-msg">Versuche, wieder zu verbinden …</p>
+  <button class="mbtn primary" id="btn-rejoin">Neu verbinden</button>
+  <button class="small-btn" id="btn-rejoin-cancel">Abbrechen</button>
 </div>
 
 <div class="overlay" id="lobby">
@@ -183,9 +249,12 @@
 const CONFIG = {
   heroName:   'Caro',                     // <- Name des Geburtstagskinds
   title:      '{hero}s Lebensreise',
-  subtitle:   '14.12. · 26 Jahre · 7 Quests',
+  subtitle:   '14.12. · 26 Jahre · 8 Quests',
+  // Optional für stabilere Verbindung über Mobilfunk (TURN-Server), siehe README:
+  turnCredentialsUrl: '',                 // z. B. 'https://DEINNAME.metered.live/api/v1/turn/credentials?apiKey=...'
+  iceServers: [],                         // alternativ: Liste direkt eintragen
   endTitle:   'Alles Gute zum 26. Geburtstag, {hero}! 🎂',
-  endMessage: 'XOXO Alles liebe zum Geburtstag',
+  endMessage: 'Hier kommt deine persönliche Nachricht hin – was du ihr wünschst, ein Insider zum Schluss …',
 };
 
 /* Aussehen der Figuren
@@ -235,6 +304,7 @@ const LEVELS = [
     station: { need: 6, label: 'Sandburg', icon: '🪣', opens: 'A', doneText: 'Die Sandburg steht! 🏰 Die Absperrung ist offen.' },
     movers: { emoji: '🦀', range: 1.6, speed: 1.1 },
     enemy: { emoji: '🦀', speed: 22 },
+    miniAsk: { kind: 'fish', who: '🦀 Krabbe Karl', text: 'Psst! Lust auf ein Käscher-Duell? Rot gegen Blau – wer fängt mehr Fische? 🎣' },
     hero: LOOK.heroKid, partner: { name: 'Lotti', look: LOOK.lottiKid },
     intro: [
       { who: null, text: '14.12. – {hero} ist da! 🎉 Ein paar Jahre später: Sommerurlaub in Dänemark …' },
@@ -254,7 +324,7 @@ const LEVELS = [
       "................===...................................A...........................................................................",
       ".............s................*.............s.........A...........................................................................",
       "............===..............===...........===........A.................................F.......*.................................",
-      "...s..@.&..................S......s...e.........e...F.A.....k...=...k...=...k...=...k...=...k...=...k...=...k...............Z.....",
+      "...s..@.&..................S......s...e.........e.q.F.A.....k...=...k...=...k...=...k...=...k...=...k...=...k...............Z.....",
       "#########################################################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww###################",
       "#########################################################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww###################",
     ],
@@ -263,11 +333,12 @@ const LEVELS = [
     chapter: 'Kapitel 2 · Teenagerjahre', name: 'Hockey in Hamburg', theme: 'hockey',
     goalText: 'Schießt 5 Tore!', items: [], goal: null,
     ball: { need: 5, goalCol: 44 }, keeper: LOOK.keeper,
+    afterAsk: { kind: 'pen', text: 'Noch Lust auf ein Elfmeterschießen gegeneinander? Du schießt, ich halte! 🥅' },
     enemy: { look: LOOK.opponent, speed: 30, patrol: 4, harmless: true },
     hero: LOOK.heroHockey, partner: { name: 'Mitspielerin', look: LOOK.mateHockey },
     intro: [
       { who: 'partner', text: 'Abschlusstraining! Wir müssen 5 Tore schießen – an der Torhüterin vorbei.' },
-      { who: null, text: 'Lauft in den Ball, um zu dribbeln. ✋ = Schuss. Spielt euch den Ball zu, die Verteidigerinnen grätschen dazwischen!' },
+      { who: null, text: 'In den Ball laufen = dribbeln. ✋ kurz tippen = flacher Schuss, ✋ gedrückt halten = höherer Schuss (Balken über dem Kopf). Zu lange gehalten fliegt er übers Tor!' },
     ],
     outro: [ { who: 'hero', text: 'Fünf Tore! Der Trainer ist sprachlos. 🏑' } ],
     map: [
@@ -444,6 +515,41 @@ const LEVELS = [
       "##############################...###########################...###################",
     ],
   },
+  {
+    chapter: 'Kapitel 8 · Heute', name: 'Der 26. Geburtstag', theme: 'birthday',
+    goalText: '26 Kerzen sammeln, dann gemeinsam auspusten', items: ['🕯️'], goal: null,
+    station: { need: 0, label: 'Torte', icon: '🎂', blow: true, doneText: '🎉 Alle 26 Kerzen ausgepustet! 🎉' },
+    friends: [
+      { name: 'Lotti', look: LOOK.lotti, text: 'Alles Gute, Schwesterherz! 🎂' },
+      { name: 'Karina', look: LOOK.karina, text: 'Happy Birthday, {hero}! Diesmal ganz ohne Chemie-LK 😄' },
+      { name: 'Laura', look: LOOK.laura, text: 'Auf dich, {hero}! Heute aber mit Wasser zwischendurch 😉' },
+      { name: 'Mitspielerin', look: LOOK.mateHockey, text: 'Alles Gute! Elfmeter schießen wir später nochmal 🏑' },
+      { name: 'Giulia', look: LOOK.giulia, text: 'Tanti auguri, {hero}! 🇮🇹🎉' },
+    ],
+    hero: LOOK.heroParty, partner: { name: 'Lasse', look: LOOK.lasse },
+    intro: [
+      { who: null, text: '14.12. – heute. {hero} wird 26! 🎉' },
+      { who: 'partner', text: 'Alle warten schon! Wir brauchen nur noch 26 Kerzen für die Torte.' },
+      { who: null, text: 'Sammelt alle 🕯️ ein. An der Torte haltet ihr beide ✋ gedrückt und pustet zusammen aus!' },
+    ],
+    outro: [ { who: 'partner', text: 'Wünsch dir was, {hero}! 🎂✨' } ],
+    map: [
+      "..........................................................................................#.............",
+      "..........................................................................................#.............",
+      "..........................................................................................#.............",
+      "..........................................................................................#.............",
+      "..........................................................................................#.............",
+      ".............................................ccc..........................................#.............",
+      ".............................................===..........................................#.............",
+      ".......................ccc....................................................ccc.........A.............",
+      ".......................===..............ccc...................................===.........A.............",
+      "...................ccc.........c........===....................c..........ccc.............A.............",
+      "...................===....................................................===.............A.............",
+      "......@.&..ccc..f.................F.f...............f...ccc........F..f...............f.1.A..1....K.....",
+      "##############################...#############################...#######################################",
+      "##############################...#############################...#######################################",
+    ],
+  },
 ];
 
 /* =====================================================================
@@ -463,6 +569,7 @@ const THEMES = {
   party:    { sky: ['#140b2b', '#3b1a5c'], top: '#c88b4a', body: '#5c3b28', speck: '#4a2f20', block: '#7a3fd1', blockTop: '#a374ff', blockDark: '#4f2591' },
   uni:      { sky: ['#8fb3d9', '#dbe7f3'], top: '#b3b5b8', body: '#7d8085', speck: '#6c6f73', block: '#be1e3c', blockTop: '#e0465f', blockDark: '#8c1429' },
   hamburg:  { sky: ['#7ea6c9', '#d5e3ee'], top: '#8a8f98', body: '#5f646c', speck: '#50555c', block: '#a5432f', blockTop: '#c45a43', blockDark: '#7c2f20', brick: true },
+  birthday: { sky: ['#ff9ecf', '#ffe3f1'], top: '#ffffff', body: '#f4a261', speck: '#e76f51', block: '#ff5d8f', blockTop: '#ffd166', blockDark: '#c9184a' },
   helsinki: { sky: ['#0b1736', '#2d4a7a'], top: '#ffffff', body: '#d5e6f5', speck: '#bcd3e8', block: '#7d8a99', blockTop: '#a7b4c2', blockDark: '#5a6573', ice: '#bdf0ff' },
 };
 
@@ -543,7 +650,7 @@ function unlockAudio() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { actx = null; }
 }
 function tone(f, dur, type = 'square', vol = 0.05, slide = 0, delay = 0) {
-  if (!actx) return;
+  if (!actx || muted) return;
   const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
@@ -566,19 +673,20 @@ let state = 'title';                 // title | dialog | wait | play | end
 let levelIdx = 0, levelSeq = 0, lvl = null, chars = [], active = 0;
 let cam = { x: 0 }, time = 0, particles = [], confetti = [];
 let toastTimer = 0, hintCooldown = 0, dlg = null, choice = null, mgState = null;
-const input = { left: false, right: false, jumpHeld: false, jumpPressed: false, actPressed: false };
+const input = { left: false, right: false, jumpHeld: false, jumpPressed: false, actPressed: false, actHeld: false, actReleased: false };
+let charge = null;                   // Hockey: Schuss aufladen (0..1)
 const NET = { role: 'solo', conn: null, peer: null, sendT: 0, worldT: 0, stateT: 0 };
 const isAuth = () => NET.role !== 'client';
 const meIdx = () => NET.role === 'solo' ? active : NET.role === 'host' ? 0 : 1;
 
 function loadSave() { try { return Math.min(+localStorage.getItem('lebensreise-level') || 0, LEVELS.length - 1); } catch (e) { return 0; } }
-function save(i) { try { localStorage.setItem('lebensreise-level', i); } catch (e) {} }
+function save(i) { try { localStorage.setItem('lebensreise-level', i); } catch (e) {} if (typeof setMax === 'function') setMax(i); }
 
 function parseLevel(def) {
   const h = def.map.length, w = Math.max(...def.map.map(r => r.length));
   const L = { def, w, h, tiles: [], items: [], plates: [], gates: [], enemies: [], spawns: {}, goal: null, checkpoints: [],
     gateOpen: {}, gateLock: {}, total: 0, got: 0, boss: null, shots: [], bossDown: false,
-    loose: [], stations: [], movers: [], npcs: [], ball: null, keeper: null, score: 0, carry: [null, null], clock: 0 };
+    loose: [], stations: [], movers: [], npcs: [], friends: [], miniSpot: null, miniAsked: false, blow: 0, hold: [false, false], ball: null, keeper: null, score: 0, carry: [null, null], clock: 0 };
   let n = 0, ns = 0, nn = 0;
   for (let y = 0; y < h; y++) {
     const row = def.map[y].padEnd(w, '.'), out = [];
@@ -589,6 +697,8 @@ function parseLevel(def) {
       else if (ch === 's') L.loose.push({ kind: def.carry[ns++ % def.carry.length], x: x * T + 1, y: y * T + 2, ox: x * T + 1, oy: y * T + 2 });
       else if (ch === 'S' || ch === 'K') L.stations.push({ type: ch, x, y, count: 0, done: false });
       else if (ch === 'k') L.movers.push({ sx: x * T, x: x * T, px: x * T, y: y * T + 8, w: 16, h: 8, ph: (x * 0.37) % 6.28 });
+      else if (ch === 'q') L.miniSpot = { x, y };
+      else if (ch === 'f') L.friends.push({ x: x * T + 3, y: y * T, idx: L.friends.length, said: false });
       else if (ch === 'n') L.npcs.push({ x: x * T + 3, y: y * T, look: nn++ % def.npcs.looks.length, cd: {}, face: -1 });
       else if (ch === 'o') L.ball = { x: x * T + 5, y: y * T + 5, w: 6, h: 6, vx: 0, vy: 0, sx: x * T + 5, sy: y * T + 5, reset: 0, grounded: false };
       else if (ch === 'g') L.keeper = { x: x * T + 3, y: y * T, w: 10, h: 16, vx: 0, vy: 0, minX: (x - 3) * T, maxX: (x + 1) * T, jumpT: 1, onGround: false };
@@ -633,6 +743,7 @@ function loadLevel(i) {
 }
 
 function startLevel(i) {                         // nur Host / Solo
+  mini = null; closeChoice();
   levelSeq++; save(i); loadLevel(i);
   startDialog('intro', () => { setState('play'); broadcastState(); });
 }
@@ -640,7 +751,9 @@ function startLevel(i) {                         // nur Host / Solo
 function setState(s) {
   state = s;
   document.body.classList.toggle('playing', s === 'play');
-  input.left = input.right = input.jumpHeld = input.jumpPressed = input.actPressed = false;
+  document.body.classList.toggle('mini', s === 'mini');
+  if (s !== 'play') $('emotes').classList.remove('show');
+  input.left = input.right = input.jumpHeld = input.jumpPressed = input.actPressed = input.actHeld = input.actReleased = false; charge = null;
   if (s !== 'play') { closeChoice(); closeMinigame(); }
   document.querySelectorAll('.down').forEach(e => e.classList.remove('down'));
   if (s !== 'dialog') { $('dialog').classList.remove('show'); $('tapcatch').classList.remove('show'); }
@@ -699,7 +812,8 @@ function update(dt) {
   if (hintCooldown > 0) hintCooldown -= dt;
   updateParticles(dt);
   netTick(dt);
-  if (state !== 'play') { input.jumpPressed = false; input.actPressed = false; return; }
+  if (state === 'mini' && mini) { if (isAuth()) MINI[mini.kind].update(mini, dt); return; }
+  if (state !== 'play') { input.jumpPressed = false; input.actPressed = input.actReleased = false; return; }
   const def = LEVELS[levelIdx];
   lvl.clock += dt;
   if (def.movers) for (const m of lvl.movers) { m.px = m.x; m.x = m.sx + Math.sin(lvl.clock * def.movers.speed + m.ph) * def.movers.range * T; }
@@ -749,8 +863,20 @@ function update(dt) {
     }
     if (c.y > lvl.h * T + 40) hurt(c, 'Uups!');
     if (tileAt(Math.floor((c.x + c.w / 2) / T), Math.floor((c.y + c.h - 3) / T)) === 'w') hurt(c, 'Platsch! 🌊');
-    if (me && input.actPressed && !frozen) { if (isAuth()) doAction(i); else netSend({ t: 'act' }); }
+    if (me && def.ball && !frozen) {                         // Hockey: gedrückt halten = höher schießen
+      if (input.actPressed) charge = 0;
+      if (charge !== null && input.actHeld) charge = Math.min(1, charge + dt / 0.8);
+      if (charge !== null && (input.actReleased || !input.actHeld)) {
+        const ch = Math.round(charge * 100) / 100; charge = null;
+        if (isAuth()) doAction(i, ch); else netSend({ t: 'act', ch });
+      }
+    } else if (me && input.actPressed && !frozen) { if (isAuth()) doAction(i); else netSend({ t: 'act' }); }
     if (me && def.npcs && !frozen) npcCheck(c, i);
+    if (me && !frozen) { miniSpotCheck(c); friendCheck(c); }
+    if (me && def.station && def.station.blow) {
+      const h = input.actHeld && !frozen;
+      if (isAuth()) lvl.hold[i] = h; else if (h !== lvl.hold[1]) { lvl.hold[1] = h; netSend({ t: 'hold', on: h }); }
+    }
 
     // Checkpoints
     for (const cp of lvl.checkpoints) if (overlap(c, cp.x * T, cp.y * T - 16, T, 32)) {
@@ -785,7 +911,7 @@ function update(dt) {
     }
     for (const s of lvl.shots) if (c.inv <= 0 && overlap(c, s.x - 4, s.y - 4, 8, 8)) hurt(c, 'Von einer Formel getroffen!');
   });
-  input.jumpPressed = false; input.actPressed = false;
+  input.jumpPressed = false; input.actPressed = false; input.actReleased = false;
 
   const m = chars[meIdx()];
   $('act').classList.toggle('ready', canAct(meIdx()));
@@ -857,6 +983,20 @@ function updateWorld(dt, def) {
     s.vy += 420 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
     return s.life > 0 && !solidAt(Math.floor(s.x / T), Math.floor(s.y / T), 'shot');
   });
+  // Finale: gemeinsam auspusten
+  if (def.station && def.station.blow) {
+    const st = lvl.stations.find(s => s.type === 'K');
+    if (st && !st.done) {
+      const near = chars.map(c => dist(c, stBox(st)) < 40), all = lvl.got >= lvl.total;
+      const blowing = all && near[0] && near[1] && (NET.role === 'solo' ? lvl.hold[active] : lvl.hold[0] && lvl.hold[1]);
+      lvl.blow = blowing ? Math.min(1, lvl.blow + dt / 1.8) : Math.max(0, lvl.blow - dt * .6);
+      if (blowing && Math.random() < .3) puff(st.x * T + 8, st.y * T - 6, '#ffffff', 1);
+      if ((near[0] || near[1]) && !all) hint(`Erst alle ${lvl.total} 🕯️ sammeln! (${lvl.got}/${lvl.total})`);
+      else if (all && (near[0] !== near[1])) hint('Beide an die Torte! 🎂');
+      else if (all && near[0] && near[1] && !blowing) hint(NET.role === 'solo' ? '✋ gedrückt halten zum Pusten!' : 'Beide ✋ gedrückt halten! 🌬️');
+      if (lvl.blow >= 1) { stationDone(lvl.stations.indexOf(st)); setTimeout(() => { if (state === 'play') levelComplete(); }, 1600); }
+    }
+  }
   // Ziel
   if (lvl.goal && (!lvl.boss || lvl.bossDown)) {
     const gx = lvl.goal.x * T - 6, gy = lvl.goal.y * T - 10, gw = T + 12, gh = T + 10;
@@ -905,15 +1045,17 @@ function nearLoose(c) { let best = null, bd = 20; lvl.loose.forEach((l, j) => { 
 function canAct(i) {
   const def = LEVELS[levelIdx], c = chars[i];
   if (!def.carry && !def.ball && !def.station) return false;
+  if (def.station && def.station.blow) { const k = lvl.stations.find(s => s.type === 'K'); return !!(k && !k.done && dist(c, stBox(k)) < 40); }
   if (lvl.ball) return dist(c, lvl.ball) < 22;
   if (lvl.carry[i]) return !!nearStation(c, ['H', 'S', 'K']);
   if (nearLoose(c) !== null) return true;
   const h = nearStation(c, ['H']); if (h && h.items.length) return true;
   const k = nearStation(c, ['S', 'K']); return !!(k && !k.done && k.count >= def.station.need && def.station.minigame);
 }
-function doAction(i) {                                       // läuft beim Host / Solo
+function doAction(i, ch = 0) {                               // läuft beim Host / Solo
   const def = LEVELS[levelIdx], c = chars[i];
-  if (lvl.ball) { shoot(c, i); return; }
+  if (lvl.ball) { shoot(c, i, ch); return; }
+  if (def.station && def.station.blow) return;
   const carry = lvl.carry[i];
   if (carry) {
     const st = nearStation(c, ['H', 'S', 'K']);
@@ -950,10 +1092,11 @@ function stationDone(s) {
 }
 
 /* ---------- Hockey ---------- */
-function shoot(c, i) {
+function shoot(c, i, ch = 0) {
   const b = lvl.ball; if (!b || b.reset > 0 || dist(c, b) > 24) return;
   // am Boden: flacher Schuss · im Sprung: hoher Lupfer über die Torhüterin
-  b.vx = c.facing * (c.onGround ? 340 : 290); b.vy = c.onGround ? -110 : -150; b.x += c.facing * 3; SFX.stomp(); b.last = i;
+  // kurz tippen = flach und hart · lange halten = hoher Bogen
+  b.vx = c.facing * (340 - ch * 110); b.vy = -80 - ch * 300; b.y = Math.min(b.y, c.y + c.h - b.h - 1); b.x += c.facing * 3; SFX.stomp(); b.last = i;
 }
 function updateBall(dt, def) {
   const b = lvl.ball, kp = lvl.keeper;
@@ -987,30 +1130,45 @@ function updateBall(dt, def) {
 }
 
 /* ---------- Party-Gäste ---------- */
-function npcCheck(c, i) {
-  for (const n of lvl.npcs) {
-    if (Math.abs(n.x + 5 - (c.x + c.w / 2)) < 14 && Math.abs(n.y - c.y) < 12 && (n.cd[i] || 0) <= lvl.clock) { openChoice(n, i, false); return; }
+function friendCheck(c) {
+  const d = LEVELS[levelIdx]; if (!d.friends) return;
+  for (const f of lvl.friends) if (!f.said && Math.abs(f.x - c.x) < 22) {
+    f.said = true; const fr = d.friends[f.idx % d.friends.length];
+    toast(`${fr.name}: ${fmt(fr.text)}`, 3200); SFX.gift(); puff(f.x + 5, f.y, '#ff5d8f', 10);
   }
 }
-function openChoice(n, i, pushy) {
-  const d = LEVELS[levelIdx].npcs, pick = a => a[Math.floor(Math.random() * a.length)];
-  choice = { n, i };
-  $('choice-who').textContent = 'Party-Gast';
-  $('choice-text').textContent = fmt(pushy ? pick(d.push) : pick(d.offers));
-  $('choice').classList.add('show');
-  input.left = input.right = false;
+function npcCheck(c, i) {
+  for (const n of lvl.npcs) {
+    if (Math.abs(n.x + 5 - (c.x + c.w / 2)) < 14 && Math.abs(n.y - c.y) < 12 && (n.cd[i] || 0) <= lvl.clock) { offerDrink(n, i, false); return; }
+  }
+}
+// Allgemeine Ja/Nein-Frage
+function openAsk(who, text, yes, no, onYes, onNo) {
+  choice = { onYes, onNo };
+  $('choice-who').textContent = who; $('choice-text').textContent = fmt(text);
+  $('ch-yes').textContent = yes; $('ch-no').textContent = no;
+  $('choice').classList.add('show'); input.left = input.right = false;
 }
 function closeChoice() { choice = null; $('choice').classList.remove('show'); }
-$('ch-yes').addEventListener('click', () => {
-  if (!choice) return; const { n, i } = choice, c = chars[i];
-  n.cd[i] = lvl.clock + 7; closeChoice();
-  groupDrink(); drink(c, 'Prost! 🍻 (+1 Drink für die Gruppe)');
-});
-$('ch-no').addEventListener('click', () => {
-  if (!choice) return; const { n, i } = choice;
-  if (!choice.pushed && Math.random() < 0.45) { openChoice(n, i, true); choice.pushed = true; return; }
-  n.cd[i] = lvl.clock + 7; closeChoice(); toast('Stark geblieben! 💪');
-});
+$('ch-yes').addEventListener('click', () => { if (!choice) return; const f = choice.onYes; closeChoice(); f && f(); });
+$('ch-no').addEventListener('click', () => { if (!choice) return; const f = choice.onNo; closeChoice(); f && f(); });
+function offerDrink(n, i, pushy) {
+  const d = LEVELS[levelIdx].npcs, pick = a => a[Math.floor(Math.random() * a.length)];
+  openAsk('Party-Gast', pushy ? pick(d.push) : pick(d.offers), 'Ja 🍻', 'Nein 🙅',
+    () => { n.cd[i] = lvl.clock + 7; groupDrink(); drink(chars[i], 'Prost! 🍻 (+1 Drink für die Gruppe)'); },
+    () => { if (!pushy && Math.random() < 0.45) offerDrink(n, i, true); else { n.cd[i] = lvl.clock + 7; toast('Stark geblieben! 💪'); } });
+}
+// Minispiel-Krabbe in Dänemark
+function miniSpotCheck(c) {
+  const def = LEVELS[levelIdx], s = lvl.miniSpot;
+  if (!s || lvl.miniAsked || !def.miniAsk) return;
+  if (Math.abs(s.x * T + 8 - (c.x + c.w / 2)) < 18) {
+    lvl.miniAsked = true; if (!isAuth()) netSend({ t: 'asked' });
+    openAsk(def.miniAsk.who, def.miniAsk.text, 'Ja, los! 🎣', 'Nein, weiter',
+      () => { if (isAuth()) startMini(def.miniAsk.kind, 'resume'); else netSend({ t: 'mini', k: def.miniAsk.kind }); },
+      () => toast('Okay, vielleicht ein andermal! 🦀'));
+  }
+}
 
 /* ---------- Timing-Minispiel (Brauen / Umrühren) ---------- */
 function openMinigame(s) {
@@ -1067,8 +1225,12 @@ function levelComplete() {
   SFX.win(); setState('wait'); broadcastState();
   const gp = lvl.goal ? [lvl.goal.x * T + 8, lvl.goal.y * T] : [chars[0].x, chars[0].y];
   for (let i = 0; i < 40; i++) puff(gp[0], gp[1], ['#ffd166', '#ff5d8f', '#2ec4b6', '#fff'][i % 4], 1);
+  setMax(Math.min(levelIdx + 1, LEVELS.length - 1));
   setTimeout(() => startDialog('outro', () => {
-    if (levelIdx + 1 < LEVELS.length) startLevel(levelIdx + 1); else showEnd();
+    const next = () => { if (levelIdx + 1 < LEVELS.length) startLevel(levelIdx + 1); else showEnd(); };
+    const aa = LEVELS[levelIdx].afterAsk;
+    if (aa) { setState('wait'); broadcastState(); openAsk(LEVELS[levelIdx].partner.name, aa.text, 'Ja! 🥅', 'Nein, weiter', () => startMini(aa.kind, 'next'), next); }
+    else next();
   }), 900);
 }
 
@@ -1114,6 +1276,24 @@ function buildings(g, par, base, col, win, seed, minH = 30, maxH = 80, wmin = 30
   }
 }
 const BG = {
+  birthday(g) {
+    for (let i = 0; i < 14; i++) {                      // Luftballons
+      const bx = ((i * 97 - cam.x * (0.15 + (i % 3) * 0.1)) % (W + 60) + W + 60) % (W + 60) - 30;
+      const by = 30 + (i * 53) % 110 + Math.sin(time * 1.2 + i) * 4;
+      g.fillStyle = ['#ff5d8f', '#ffd166', '#2ec4b6', '#c77dff', '#00bbf9'][i % 5];
+      g.beginPath(); g.ellipse(bx, by, 7, 9, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(Math.round(bx) - 3, Math.round(by) - 5, 2, 3);
+      g.fillStyle = 'rgba(80,60,80,.5)'; g.fillRect(Math.round(bx), Math.round(by) + 9, 1, 14);
+    }
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = 'bold 60px sans-serif'; g.textAlign = 'center';
+    g.fillText('26', W / 2 - cam.x * 0.05 % 40, 80);
+    for (let x = -20; x < W + 20; x += 24) {            // Wimpelkette
+      const wx = x - (cam.x * .3) % 24;
+      g.fillStyle = ['#ff5d8f', '#ffd166', '#2ec4b6', '#c77dff'][Math.abs(Math.floor((x + cam.x * .3) / 24)) % 4];
+      g.beginPath(); g.moveTo(wx, 18); g.lineTo(wx + 14, 18); g.lineTo(wx + 7, 30); g.fill();
+    }
+    hills(g, .4, 180, 8, '#ffc2de');
+  },
   beach(g) {
     g.fillStyle = '#fff4b0'; g.beginPath(); g.arc(W * .8, 40, 16, 0, 7); g.fill();
     g.fillStyle = '#2b8fd6'; g.fillRect(0, 120, W, VIEW_H - 120);
@@ -1167,7 +1347,9 @@ const BG = {
 
 /* ---------- Zeichnen ---------- */
 function render() {
-  const g = bctx, def = LEVELS[levelIdx], th = THEMES[def.theme];
+  const g = bctx;
+  if (state === 'mini' && mini) { MINI[mini.kind].render(g, mini); miniHud(); return blit(); }
+  const def = LEVELS[levelIdx], th = THEMES[def.theme];
   const grad = g.createLinearGradient(0, 0, 0, VIEW_H);
   grad.addColorStop(0, th.sky[0]); grad.addColorStop(1, th.sky[1]);
   g.fillStyle = grad; g.fillRect(0, 0, W, VIEW_H);
@@ -1240,6 +1422,11 @@ function render() {
         g.fillRect(px + 8 - w / 2, py + T - h, w, h); g.fillStyle = '#f7e3a8'; g.fillRect(px + 8 - w / 2, py + T - h, w, 2);
         g.fillStyle = '#ffffff'; g.fillRect(px + 7, py - 6, 1, 8); g.fillStyle = '#e63946'; g.fillRect(px + 8, py - 6, 5, 3);
       }
+    } else if (def.station.blow) {
+      g.drawImage(emo('🎂', 26, 32), px - 8, py - 16);
+      if (!st.done) for (let k = 0; k < 5; k++) { g.fillStyle = Math.sin(time * 14 + k) > 0 ? '#ffd166' : '#ff9f1c'; g.fillRect(px - 2 + k * 5, py - 20 + Math.round(Math.sin(time * 9 + k)), 2, 3 - (lvl.blow > .5 ? 1 : 0)); }
+      if (!st.done && lvl.blow > 0) { g.fillStyle = 'rgba(20,12,40,.75)'; g.fillRect(px - 6, py - 30, 28, 6); g.fillStyle = '#7bdff2'; g.fillRect(px - 5, py - 29, Math.round(26 * lvl.blow), 4); }
+      continue;
     } else {
       g.drawImage(emo(def.station.icon, 20, 24), px - 4, py - 8);
       if (st.done && Math.floor(time * 4) % 2) { g.fillStyle = '#ffd166'; g.fillRect(px + 2, py - 10, 2, 2); g.fillRect(px + 12, py - 6, 2, 2); }
@@ -1257,6 +1444,13 @@ function render() {
     g.fillStyle = '#ffffff'; g.fillRect(gx, 9 * T, 2, 3 * T);
   }
   if (lvl.keeper) { const k = lvl.keeper; def._kspr = def._kspr || charSprites(def.keeper); g.save(); g.translate(Math.round(k.x) + 11, Math.round(k.y)); g.scale(-1, 1); g.drawImage(def._kspr[0], 0, 0); g.restore(); }
+  if (def.friends) lvl.friends.forEach(f => {
+    const fr = def.friends[f.idx % def.friends.length]; fr._spr = fr._spr || charSprites(fr.look);
+    const me = chars[meIdx()];
+    if (me.x < f.x) { g.save(); g.translate(f.x - 1 + 12, f.y); g.scale(-1, 1); g.drawImage(fr._spr[0], 0, 0); g.restore(); } else g.drawImage(fr._spr[0], f.x - 1, f.y);
+    g.drawImage(emo(f.said ? '💖' : '🎉', 10, 12), f.x - 1, f.y - 13 + Math.round(Math.sin(time * 4 + f.idx) * 1.5));
+  });
+  if (lvl.miniSpot && !lvl.miniAsked) { const s = lvl.miniSpot; g.drawImage(emo('🦀', 15, 16), s.x * T, s.y * T + Math.round(Math.abs(Math.sin(time * 5)) * -3)); g.drawImage(emo('🎣', 10, 12), s.x * T + 3, s.y * T - 12); }
   if (def.npcs) lvl.npcs.forEach((n, j) => {
     def._nspr = def._nspr || def.npcs.looks.map(l => charSprites(l));
     const me = chars[meIdx()], face = me.x < n.x ? -1 : 1, spr = def._nspr[n.look][0];
@@ -1302,7 +1496,16 @@ function render() {
     if (c.facing < 0) { g.save(); g.translate(sx + 12, sy); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore(); }
     else g.drawImage(spr, sx, sy);
     if (lvl.carry[i]) g.drawImage(emo(lvl.carry[i], 11, 14), sx - 1, sy - 13);
-    if (i === me && state === 'play' && !lvl.carry[i]) {
+    if (c.emo && time < c.emo.until) {
+      const by = sy - 26 + Math.round(Math.sin(time * 6) * 1.5);
+      g.fillStyle = '#ffffff'; rr(g, sx - 4, by, 20, 18, 5); g.fillRect(sx + 4, by + 17, 4, 3);
+      g.drawImage(emo(c.emo.e, 13, 16), sx - 2, by + 1);
+    }
+    if (i === me && charge !== null) {
+      g.fillStyle = 'rgba(20,12,40,.8)'; g.fillRect(sx - 3, sy - 9, 18, 5);
+      g.fillStyle = charge < .5 ? '#5ec26a' : charge < .85 ? '#ffd166' : '#e63946'; g.fillRect(sx - 2, sy - 8, Math.round(16 * charge), 3);
+    }
+    if (i === me && state === 'play' && !lvl.carry[i] && charge === null) {
       const ay = sy - 7 + Math.round(Math.sin(time * 6)), ax = sx + 3;
       g.fillStyle = '#ffffff'; g.fillRect(ax, ay, 6, 2); g.fillRect(ax + 1, ay + 2, 4, 1); g.fillRect(ax + 2, ay + 3, 2, 1);
     }
@@ -1331,7 +1534,8 @@ function updateHud() {
   if (lvl.total) q += ` · ${d.items[0]} ${Math.min(lvl.got, lvl.total)}/${lvl.total}`;
   if (lvl.boss) q += ` · ${d.boss.phases[lvl.boss.phase].label}: ${'❤️'.repeat(Math.max(0, lvl.boss.hp)) || '✔️'}`;
   const st = lvl.stations.find(s => s.type !== 'H');
-  if (st) q += ` · ${d.station.icon} ${d.station.label} ${st.done ? '✔️' : st.count + '/' + d.station.need}`;
+  if (st && d.station.blow) q += st.done ? ' · 🎂 ✔️' : '';
+  else if (st) q += ` · ${d.station.icon} ${d.station.label} ${st.done ? '✔️' : st.count + '/' + d.station.need}`;
   if (d.ball) q += ` · Tore ${lvl.score}/${d.ball.need}`;
   $('hud-left').innerHTML = q + '</small>';
   let r = `${NET.role === 'solo' ? 'Du steuerst' : 'Du spielst'}: ${me.name}`;
@@ -1339,9 +1543,9 @@ function updateHud() {
   if (NET.role !== 'solo') r += `<small>🟢 online zu zweit</small>`;
   $('hud-right').innerHTML = r;
 }
-function toast(msg) {
+function toast(msg, ms = 1700) {
   const el = $('toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms);
 }
 function hint(msg) { if (hintCooldown <= 0) { toast(msg); hintCooldown = 2; } }
 
@@ -1373,28 +1577,31 @@ $('tapcatch').addEventListener('pointerdown', e => {
 });
 
 function showEnd() {
-  setState('end'); if (isAuth()) save(0); broadcastState();
+  setState('end'); if (isAuth()) { save(0); setMax(LEVELS.length - 1); } broadcastState();
   $('end-h').textContent = fmt(CONFIG.endTitle); $('end-p').textContent = fmt(CONFIG.endMessage);
   $('end').classList.add('show');
 }
 
 /* ---------- Netzwerk (2 Geräte) ----------
    Host = Geburtstagskind (steuert Heldin, verwaltet die Welt), Client = Partner/in.
-   Verbindung direkt zwischen den Handys über WebRTC (PeerJS). */
+   Verbindung direkt zwischen den Handys über WebRTC (PeerJS). Bricht sie ab, kann man mit demselben Code wieder beitreten. */
 function netSend(m) { try { if (NET.conn) NET.conn.send(m); } catch (e) {} }
 function broadcastState() {
   if (NET.role !== 'host') return;
-  netSend({ t: 's', st: state, li: levelIdx, seq: levelSeq, dk: dlg ? dlg.kind : null, di: dlg ? dlg.idx : 0 });
+  netSend({ t: 's', st: state, li: levelIdx, seq: levelSeq, dk: dlg ? dlg.kind : null, di: dlg ? dlg.idx : 0, mk: mini ? mini.kind : null, ms: mini ? mini.seq : 0 });
 }
 function netTick(dt) {
   if (NET.role === 'solo' || !lvl) return;
-  NET.sendT -= dt; NET.worldT -= dt; NET.stateT -= dt;
+  NET.sendT -= dt; NET.worldT -= dt; NET.stateT -= dt; NET.pingT = (NET.pingT || 0) - dt;
+  if (NET.pingT <= 0) { NET.pingT = 1; netSend({ t: 'p' }); }
+  if (NET.lastRx && performance.now() - NET.lastRx > 6000) { const c = NET.conn; onDisconnect(); try { c && c.close(); } catch (e) {} return; }
   if (NET.sendT <= 0 && state === 'play') {
     NET.sendT = 0.05; const c = chars[meIdx()];
     netSend({ t: 'c', seq: levelSeq, x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, f: c.facing, a: c.anim > 0 ? 1 : 0, i: c.inv > 0 ? 1 : 0, p: c.pegel });
   }
   if (NET.role === 'host') {
     if (NET.stateT <= 0) { NET.stateT = 1; broadcastState(); }
+    if (state === 'mini' && mini && NET.worldT <= 0) { NET.worldT = 0.05; netSend({ t: 'mn', ms: mini.seq, s: MINI[mini.kind].snap(mini) }); }
     if (NET.worldT <= 0 && state === 'play') {
       NET.worldT = 0.066;
       netSend({ t: 'w', seq: levelSeq, it: lvl.items.map(i => i.taken ? 1 : 0).join(''), g: lvl.gateOpen, n: lvl.got,
@@ -1405,12 +1612,16 @@ function netTick(dt) {
         lo: lvl.loose.map(l => [Math.round(l.x), Math.round(l.y), l.kind]),
         stn: lvl.stations.map(s => [s.count || 0, s.done ? 1 : 0, (s.items || []).join(',')]),
         bl: lvl.ball ? [Math.round(lvl.ball.x), Math.round(lvl.ball.y), lvl.ball.reset > 0 ? 1 : 0] : null, sc: lvl.score,
-        kp: lvl.keeper ? [Math.round(lvl.keeper.x), Math.round(lvl.keeper.y)] : null, bp: lvl.boss ? lvl.boss.phase : 0 });
+        kp: lvl.keeper ? [Math.round(lvl.keeper.x), Math.round(lvl.keeper.y)] : null, bp: lvl.boss ? lvl.boss.phase : 0,
+        bw: Math.round(lvl.blow * 100) / 100, ma: lvl.miniAsked ? 1 : 0 });
     }
   }
 }
 function onNet(m) {
   if (!m || !m.t) return;
+  NET.lastRx = performance.now();
+  if (m.t === 'p') return;
+  if (m.t === 'emo') { showEmote(NET.role === 'host' ? 1 : 0, m.e); return; }
   if (m.t === 'c') {
     if (m.seq !== levelSeq || !lvl) return;
     const c = chars[NET.role === 'host' ? 1 : 0];
@@ -1422,23 +1633,34 @@ function onNet(m) {
     if (m.t === 'take') { const it = lvl.items[m.j]; if (it && !it.taken) { it.taken = true; if (it.type === 'c') lvl.got++; if (it.type === 'v') it.back = 10; updateHud(); } }
     else if (m.t === 'stomp') { const e = lvl.enemies[m.j]; if (e) e.alive = false; }
     else if (m.t === 'boss') hitBoss();
-    else if (m.t === 'act') { if (state === 'play') doAction(1); }
+    else if (m.t === 'act') { if (state === 'play') doAction(1, m.ch || 0); }
     else if (m.t === 'mgok') stationDone(m.s);
     else if (m.t === 'ja') { lvl.got++; updateHud(); }
+    else if (m.t === 'hold') lvl.hold[1] = !!m.on;
+    else if (m.t === 'asked') lvl.miniAsked = true;
+    else if (m.t === 'mini') { if (state === 'play') startMini(m.k, 'resume'); }
+    else if (m.t === 'mi' && mini) { if (m.a === 'throw') MINI.fish.throw(mini, 1); else if (m.a === 'k') mini.kIn = { l: m.l, r: m.r, j: m.j }; }
     else if (m.t === 'adv') { if (state === 'dialog') advanceDialog(); }
     else if (m.t === 'again') { $('end').classList.remove('show'); startLevel(0); }
     else if (m.t === 'hello') broadcastState();
   } else {
     if (m.t === 's') applyHostState(m);
     else if (m.t === 'w' && m.seq === levelSeq && lvl) applyWorld(m);
+    else if (m.t === 'mn' && mini && mini.seq === m.ms) MINI[mini.kind].apply(mini, m.s);
     else if (m.t === 'mg' && state === 'play') openMinigame(m.s);
   }
 }
 function applyHostState(m) {
-  $('title').classList.remove('show'); $('lobby').classList.remove('show');
+  ['title', 'lobby', 'reconnect', 'select'].forEach(id => $(id).classList.remove('show'));
   if (m.seq !== levelSeq) { levelSeq = m.seq; loadLevel(m.li); shownKey = ''; }
   if (m.st === 'end') { if (state !== 'end') showEnd(); return; }
   $('end').classList.remove('show');
+  if (m.st === 'mini' && m.mk) {
+    if (!mini || mini.seq !== m.ms) { mini = MINI[m.mk].init(); mini.kind = m.mk; mini.seq = m.ms; Object.assign(kIn, { l: 0, r: 0, j: 0 }); }
+    if (state !== 'mini') setState('mini');
+    applyMiniUI(); return;
+  }
+  mini = null;
   if (m.st === 'dialog' && m.dk) { if (state !== 'dialog') setState('dialog'); showLine(m.dk, m.di); }
   else if (m.st !== state) { setState(m.st); if (m.st === 'wait') SFX.win(); }
 }
@@ -1464,6 +1686,7 @@ function applyWorld(m) {
   lvl.score = m.sc;
   if (m.kp && lvl.keeper) { lvl.keeper.x = m.kp[0]; lvl.keeper.y = m.kp[1]; }
   if (lvl.boss) lvl.boss.phase = m.bp;
+  lvl.blow = m.bw || 0; if (m.ma) lvl.miniAsked = true;
   updateHud();
 }
 
@@ -1473,68 +1696,340 @@ function loadScript(src) {
 const TEST_NET = new URLSearchParams(location.search).get('net') === 'bc';
 function lobbyMsg(t) { $('lobby-msg').textContent = t; }
 function randCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+// optionale TURN-Server (stabilere Verbindung über Mobilfunk)
+async function peerOptions() {
+  const o = { debug: 0 };
+  let ice = (CONFIG.iceServers || []).slice();
+  if (CONFIG.turnCredentialsUrl) { try { const r = await fetch(CONFIG.turnCredentialsUrl); ice = ice.concat(await r.json()); } catch (e) {} }
+  if (ice.length) o.config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }].concat(ice) };
+  return o;
+}
 
 async function hostOnline() {
   $('title').classList.remove('show'); $('lobby').classList.add('show');
   $('lobby-host').style.display = ''; $('lobby-join').style.display = 'none'; $('lobby-code').textContent = '····';
   lobbyMsg('Verbinde …');
-  if (TEST_NET) { const ch = new BroadcastChannel('lebensreise'); NET.bc = ch; $('lobby-code').textContent = 'TEST'; lobbyMsg('Warte auf Mitspieler/in …');
-    ch.onmessage = e => { if (e.data.hello && !NET.conn) { ch.postMessage({ welcome: 1 }); onConnected(bcWrap(ch, 'h'), 'host'); } }; return; }
+  if (TEST_NET) { const ch = new BroadcastChannel('lebensreise'); NET.bc = ch; NET.hostCode = 'TEST'; $('lobby-code').textContent = 'TEST'; lobbyMsg('Warte auf Mitspieler/in …');
+    const listen = () => { ch.onmessage = e => { if (e.data.hello && !NET.conn) { ch.postMessage({ welcome: 1 }); onConnected(bcWrap(ch, 'h', listen), 'host'); } }; };
+    listen(); return; }
   try { if (!window.Peer) await loadScript(PEERJS_URL); } catch (e) { lobbyMsg('Online-Modus konnte nicht geladen werden (keine Internetverbindung?).'); return; }
   const code = randCode();
-  try { NET.peer = new Peer(PEER_PREFIX + code, { debug: 0 }); } catch (e) { lobbyMsg('Online-Modus wird hier nicht unterstützt.'); return; }
-  NET.peer.on('open', () => { $('lobby-code').textContent = code; lobbyMsg('Warte auf Mitspieler/in …'); });
+  try { NET.peer = new Peer(PEER_PREFIX + code, await peerOptions()); } catch (e) { lobbyMsg('Online-Modus wird hier nicht unterstützt.'); return; }
+  NET.peer.on('open', () => { NET.hostCode = code; $('lobby-code').textContent = code; lobbyMsg('Warte auf Mitspieler/in …'); });
   NET.peer.on('connection', conn => {
     if (NET.conn) { conn.close(); return; }
     conn.on('open', () => onConnected(conn, 'host'));
   });
   NET.peer.on('error', err => {
-    if (err.type === 'unavailable-id') { NET.peer.destroy(); hostOnline(); }
-    else if (!NET.conn) lobbyMsg('Fehler: ' + err.type + ' – nochmal versuchen?');
+    if (err.type === 'unavailable-id' && !NET.hostCode) { NET.peer.destroy(); hostOnline(); }
+    else if (!NET.conn && state === 'title') lobbyMsg('Fehler: ' + err.type + ' – nochmal versuchen?');
   });
 }
 function showJoin() {
   $('title').classList.remove('show'); $('lobby').classList.add('show');
   $('lobby-host').style.display = 'none'; $('lobby-join').style.display = ''; lobbyMsg('');
+  try { $('join-code').value = localStorage.getItem('lebensreise-code') || ''; } catch (e) {}
 }
-async function joinOnline(code) {
+async function joinOnline(code, quiet) {
   code = (code || '').trim().toUpperCase();
-  if (TEST_NET) { const ch = new BroadcastChannel('lebensreise'); NET.bc = ch;
-    ch.onmessage = e => { if (e.data.welcome && !NET.conn) onConnected(bcWrap(ch, 'c'), 'client'); }; ch.postMessage({ hello: 1 }); lobbyMsg('Verbinde …'); return; }
+  if (TEST_NET) { const ch = NET.bc || new BroadcastChannel('lebensreise'); NET.bc = ch; NET.joinCode = 'TEST';
+    ch.onmessage = e => { if (e.data.welcome && !NET.conn) onConnected(bcWrap(ch, 'c'), 'client'); }; ch.postMessage({ hello: 1 }); if (!quiet) lobbyMsg('Verbinde …'); return; }
   if (code.length !== 4) { lobbyMsg('Der Code hat 4 Buchstaben.'); return; }
-  lobbyMsg('Verbinde …');
+  NET.joinCode = code; try { localStorage.setItem('lebensreise-code', code); } catch (e) {}
+  if (!quiet) lobbyMsg('Verbinde …');
   try { if (!window.Peer) await loadScript(PEERJS_URL); } catch (e) { lobbyMsg('Online-Modus konnte nicht geladen werden (keine Internetverbindung?).'); return; }
-  try { NET.peer = new Peer(undefined, { debug: 0 }); } catch (e) { lobbyMsg('Online-Modus wird hier nicht unterstützt.'); return; }
-  NET.peer.on('open', () => {
+  const connect = () => {
     const conn = NET.peer.connect(PEER_PREFIX + code, { reliable: true });
     conn.on('open', () => onConnected(conn, 'client'));
-    setTimeout(() => { if (!NET.conn) lobbyMsg('Keine Verbindung – stimmt der Code? Seid ihr beide online?'); }, 12000);
-  });
-  NET.peer.on('error', err => lobbyMsg(err.type === 'peer-unavailable' ? 'Code nicht gefunden.' : 'Fehler: ' + err.type));
+    if (!quiet) setTimeout(() => { if (!NET.conn) lobbyMsg('Keine Verbindung – stimmt der Code? Seid ihr beide online?'); }, 12000);
+  };
+  if (NET.peer && !NET.peer.destroyed) { if (NET.peer.disconnected) { NET.peer.reconnect(); NET.peer.once('open', connect); } else connect(); return; }
+  try { NET.peer = new Peer(undefined, await peerOptions()); } catch (e) { lobbyMsg('Online-Modus wird hier nicht unterstützt.'); return; }
+  NET.peer.on('open', connect);
+  NET.peer.on('error', err => { if (!NET.conn) lobbyMsg(err.type === 'peer-unavailable' ? 'Code nicht gefunden.' : 'Fehler: ' + err.type); });
 }
-function bcWrap(ch, me) {
+function bcWrap(ch, me, onBye) {
   const h = {};
-  ch.onmessage = e => { if (e.data.m && e.data.from !== me) h.data && h.data(e.data.m); if (e.data.bye && e.data.from !== me) h.close && h.close(); };
-  return { send: m => ch.postMessage({ from: me, m }), on: (ev, fn) => { h[ev] = fn; }, close: () => ch.postMessage({ from: me, bye: 1 }) };
+  ch.onmessage = e => { if (e.data.m && e.data.from !== me) h.data && h.data(e.data.m); if (e.data.bye && e.data.from !== me) h.close && h.close();
+    if (e.data.hello && me === 'h' && !NET.conn && onBye) { onBye(); ch.onmessage(e); } };
+  return { send: m => ch.postMessage({ from: me, m }), on: (ev, fn) => { h[ev] = fn; }, close: () => { ch.postMessage({ from: me, bye: 1 }); if (onBye) onBye(); } };
 }
 function onConnected(conn, role) {
-  NET.conn = conn; NET.role = role;
+  const resumed = role === 'host' && state !== 'title';
+  NET.conn = conn; NET.role = role; NET.lastRx = performance.now();
   document.body.classList.remove('solo');
   conn.on('data', onNet);
   conn.on('close', onDisconnect);
   conn.on('error', onDisconnect);
-  $('lobby').classList.remove('show');
+  ['lobby', 'reconnect'].forEach(id => $(id).classList.remove('show'));
+  clearTimeout(NET.retryT);
   unlockAudio();
-  if (role === 'host') startLevel(loadSave());
-  else { lobbyMsg(''); netSend({ t: 'hello' }); toast('Verbunden! 🎉'); }
+  if (role === 'host') {
+    chars.forEach(c => { c.tx = c.ty = null; });
+    if (resumed) { if (active === 1) active = 0; toast('Wieder verbunden! 🎉'); updateHud(); broadcastState(); if (mini) applyMiniUI(); }
+    else if (typeof chosenStart === 'string') startMini(chosenStart, 'menu');
+    else startLevel(chosenStart !== null ? chosenStart : loadSave());
+  } else { lobbyMsg(''); netSend({ t: 'hello' }); toast('Verbunden! 🎉'); }
 }
 function onDisconnect() {
   if (!NET.conn) return;
   const wasHost = NET.role === 'host';
-  NET.conn = null; NET.role = 'solo'; document.body.classList.add('solo');
+  NET.conn = null; NET.lastRx = 0; document.body.classList.add('solo');
   chars.forEach(c => { c.tx = c.ty = null; });
-  if (wasHost) { toast('Verbindung weg – du steuerst jetzt beide (⇄)'); updateHud(); }
-  else { setState('title'); $('dialog').classList.remove('show'); $('end').classList.remove('show'); $('title').classList.add('show'); toast('Verbindung getrennt'); }
+  if (wasHost) {
+    NET.role = 'solo';
+    if (mini) { mini.blueAI = true; mini.ai = true; applyMiniUI(); }
+    toast(`Verbindung weg – ${LEVELS[levelIdx].partner.name} kann mit Code ${NET.hostCode || ''} wieder beitreten`, 4000); updateHud();
+  } else {
+    NET.role = 'solo'; closeChoice(); closeMinigame();
+    $('reconnect').classList.add('show'); $('reconnect-msg').textContent = 'Versuche, wieder zu verbinden …';
+    NET.retries = 0; retryJoin();
+  }
+}
+function retryJoin() {
+  clearTimeout(NET.retryT);
+  if (NET.conn || !$('reconnect').classList.contains('show')) return;
+  if (NET.retries++ > 20) { $('reconnect-msg').textContent = 'Keine Verbindung. Ist das andere Handy online und die Seite geöffnet?'; return; }
+  joinOnline(NET.joinCode, true);
+  NET.retryT = setTimeout(retryJoin, 4000);
+}
+$('btn-rejoin').addEventListener('click', () => { NET.retries = 0; $('reconnect-msg').textContent = 'Verbinde …'; retryJoin(); });
+$('btn-rejoin-cancel').addEventListener('click', () => { clearTimeout(NET.retryT); $('reconnect').classList.remove('show'); backToTitle(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  NET.lastRx = NET.conn ? performance.now() : 0; last = performance.now();
+  if (NET.peer && !NET.peer.destroyed && NET.peer.disconnected) { try { NET.peer.reconnect(); } catch (e) {} }
+});
+
+/* =====================================================================
+   MINISPIELE (1 gegen 1)
+   ===================================================================== */
+let mini = null, miniSeq = 0;
+const GX0 = 110, GX1 = 290, GTOP = 56, GGND = 160;       // Tor beim Elfmeter (logische 400x224-Fläche)
+const MINI = {
+  fish: {
+    title: '🎣 Käscher-Duell',
+    init() {
+      const fish = [];
+      for (let i = 0; i < 14; i++) fish.push({ x: 110 + Math.random() * 180, y: 30 + Math.random() * 164, a: Math.random() * 6.28, sp: 32 + Math.random() * 30, t: Math.random() * 2, c: 0, fl: 0 });
+      return { fish, nets: [{ y: 112, t: -1, cd: 0 }, { y: 112, t: -1, cd: 0 }], sc: [0, 0], clock: 0, over: 0, blueAI: NET.role === 'solo', aiT: 1, msg: '' };
+    },
+    hx(n, s) { const r = n.t >= 0 ? Math.sin(Math.PI * Math.min(1, n.t / 0.6)) : 0; return s ? 348 - r * 170 : 52 + r * 170; },
+    throw(m, s) { const n = m.nets[s]; if (n.t < 0 && n.cd <= 0 && !m.over) { n.t = 0; SFX.jump(); } },
+    update(m, dt) {
+      m.clock += dt;
+      m.nets.forEach((n, s) => {
+        if (n.t < 0) { n.y = 112 + Math.sin(m.clock * (s ? 1.9 : 1.6) + s * 2) * 78; if (n.cd > 0) n.cd -= dt; return; }
+        n.t += dt;
+        if (n.t >= 0.6) { n.t = -1; n.cd = 0.25; return; }
+        const hx = this.hx(n, s);
+        m.fish.forEach(f => { if (!f.c && Math.hypot(f.x - hx, f.y - n.y) < 20) { f.c = s + 1; m.sc[s]++; SFX.coin(); } });
+      });
+      const live = m.fish.filter(f => !f.c), boost = 1 + (14 - live.length) * 0.06;
+      live.forEach(f => {
+        if ((f.t -= dt) < 0) { f.a += (Math.random() - .5) * 2.4; f.t = 0.7 + Math.random() * 1.4; }
+        f.x += Math.cos(f.a) * f.sp * boost * dt; f.y += Math.sin(f.a) * f.sp * boost * dt;
+        if (f.x < 78) { f.x = 78; f.a = Math.PI - f.a; } if (f.x > 322) { f.x = 322; f.a = Math.PI - f.a; }
+        if (f.y < 22) { f.y = 22; f.a = -f.a; } if (f.y > 202) { f.y = 202; f.a = -f.a; }
+        f.fl = Math.cos(f.a) < 0 ? 1 : 0;
+      });
+      if (m.blueAI && (m.aiT -= dt) <= 0) {                     // Computer spielt Blau (nur allein)
+        m.aiT = 0.18; const n = m.nets[1];
+        if (n.t < 0 && n.cd <= 0 && live.some(f => f.x > 200 && Math.abs(f.y - n.y) < 12) && Math.random() < 0.45) this.throw(m, 1);
+      }
+      if (!live.length && !m.over) {
+        m.over = 3.5; SFX.win();
+        const [a, b] = m.sc, n = miniNames();
+        m.msg = a === b ? 'Unentschieden! 🤝' : `${a > b ? n[0] : n[1]} gewinnt! 🏆`;
+      }
+      if (m.over > 0 && (m.over -= dt) <= 0) finishMini();
+    },
+    render(g, m) {
+      const ox = Math.round((W - 400) / 2);
+      g.fillStyle = '#f7e3a8'; g.fillRect(0, 0, W, VIEW_H);
+      g.fillStyle = '#2b8fd6'; rr(g, ox + 40, 8, 320, 208, 26); g.fillStyle = '#8fd3ff'; rr(g, ox + 44, 12, 312, 200, 22);
+      g.fillStyle = 'rgba(230,57,70,.10)'; g.fillRect(ox + 44, 12, 156, 200); g.fillStyle = 'rgba(29,78,216,.10)'; g.fillRect(ox + 200, 12, 156, 200);
+      g.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 8; k++) g.fillRect(ox + 60 + ((k * 47 + time * 8) % 280), 30 + (k * 29) % 170, 8, 1);
+      for (const f of m.fish) { if (f.c) continue; const s = emo('🐟', 13, 16);
+        if (f.fl) { g.save(); g.translate(ox + Math.round(f.x) + 8, Math.round(f.y) - 8); g.scale(-1, 1); g.drawImage(s, 0, 0); g.restore(); } else g.drawImage(s, ox + Math.round(f.x) - 8, Math.round(f.y) - 8); }
+      m.nets.forEach((n, s) => {
+        const hx = ox + this.hx(n, s), col = s ? '#1d4ed8' : '#e63946', base = s ? ox + 400 : ox;
+        g.fillStyle = col; g.fillRect(Math.min(base, hx), Math.round(n.y) - 2, Math.abs(hx - base), 4);
+        g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(hx, n.y, 18, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(20,30,60,.6)'; g.lineWidth = 1;
+        for (let k = -16; k <= 16; k += 5) { g.beginPath(); g.moveTo(hx + k, n.y - 16); g.lineTo(hx + k, n.y + 16); g.moveTo(hx - 16, n.y + k); g.lineTo(hx + 16, n.y + k); g.stroke(); }
+        g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.arc(hx, n.y, 18, 0, 7); g.stroke(); g.lineWidth = 1;
+      });
+    },
+    hud(m) { const n = miniNames(); return `🔴 ${n[0]} ${m.sc[0]} : ${m.sc[1]} ${n[1]} 🔵<small>${m.blueAI ? 'Blau spielt der Computer – tippe den blauen Knopf, um selbst mitzuspielen' : 'WERFEN, wenn Fische vor deinem Käscher schwimmen!'}</small>`; },
+    snap(m) { return { f: m.fish.map(f => [Math.round(f.x), Math.round(f.y), f.c, f.fl]), n: m.nets.map(n => [Math.round(n.y), Math.round(n.t * 100) / 100]), sc: m.sc, ov: m.over, msg: m.msg, ai: m.blueAI ? 1 : 0 }; },
+    apply(m, s) { m.fish = s.f.map(a => ({ x: a[0], y: a[1], c: a[2], fl: a[3] })); m.nets = s.n.map(a => ({ y: a[0], t: a[1] })); m.sc = s.sc; m.over = s.ov; m.msg = s.msg; m.blueAI = !!s.ai; },
+  },
+  pen: {
+    title: '🥅 Elfmeterschießen',
+    init() { return { shot: 0, max: 5, goals: 0, saves: 0, ph: 'aim', t: 0, ball: { x: 200, y: 208, r: 9, sx: 200, sy: 208, tx: 200, ty: 100 },
+      kp: { x: 200, y: 0, vy: 0 }, kIn: { l: 0, r: 0, j: 0 }, msg: '', over: 0, ai: NET.role === 'solo', plan: null }; },
+    shoot(m, tx, ty) {
+      if (m.ph !== 'aim' || m.over) return;
+      m.ph = 'fly'; m.t = 0; Object.assign(m.ball, { sx: 200, sy: 208, tx, ty }); SFX.stomp();
+      if (m.ai) m.plan = { delay: 0.16 + Math.random() * 0.14, x: tx + (Math.random() - .5) * 80, jump: ty < 112 && Math.random() < 0.6, jumped: false };
+    },
+    update(m, dt) {
+      const k = m.kp; let l = m.kIn.l, r = m.kIn.r, j = m.kIn.j;
+      if (m.ai) { l = r = j = 0; const p = m.plan;
+        if (p && m.ph === 'fly' && m.t > p.delay) { if (p.x < k.x - 4) l = 1; else if (p.x > k.x + 4) r = 1; if (p.jump && !p.jumped) { j = 1; p.jumped = true; } }
+        if (m.ph === 'aim') { if (k.x < 196) r = 1; else if (k.x > 204) l = 1; } }
+      k.x = Math.max(GX0 + 16, Math.min(GX1 - 16, k.x + ((r ? 1 : 0) - (l ? 1 : 0)) * 190 * dt));
+      if (j && k.y === 0) k.vy = -270;
+      k.vy += 820 * dt; k.y = Math.min(0, k.y + k.vy * dt); if (k.y === 0) k.vy = 0;
+      if (m.ph === 'fly') {
+        m.t += dt; const p = Math.min(1, m.t / 0.6), b = m.ball;
+        b.x = b.sx + (b.tx - b.sx) * p; b.y = b.sy + (b.ty - b.sy) * p - Math.sin(p * Math.PI) * 12; b.r = 9 - 5 * p;
+        if (p >= 1) {
+          const inGoal = b.tx > GX0 + 4 && b.tx < GX1 - 4 && b.ty > GTOP + 4 && b.ty < GGND;
+          const top = GGND - 46 + k.y, cx = Math.max(k.x - 19, Math.min(k.x + 19, b.tx)), cy = Math.max(top, Math.min(GGND + k.y, b.ty));
+          const saved = inGoal && Math.hypot(b.tx - cx, b.ty - cy) < 6;
+          if (!inGoal) { m.msg = 'Daneben! 😬'; SFX.hurt(); }
+          else if (saved) { m.saves++; m.msg = 'GEHALTEN! 🧤'; SFX.stomp(); }
+          else { m.goals++; m.msg = 'TOOOR! 🏑'; SFX.win(); }
+          m.ph = 'res'; m.t = 0; m.shot++;
+        }
+      } else if (m.ph === 'res') {
+        m.t += dt;
+        if (m.t > 1.5) {
+          if (m.shot >= m.max) { if (!m.over) { m.over = 3.5; const n = miniNames(); m.msg = m.goals > m.saves ? `${n[0]} gewinnt! 🏆` : m.goals < m.saves ? `${n[1]} gewinnt! 🏆` : 'Unentschieden! 🤝'; } }
+          else { m.ph = 'aim'; m.msg = ''; Object.assign(m.ball, { x: 200, y: 208, r: 9 }); }
+        }
+      }
+      if (m.over > 0 && (m.over -= dt) <= 0) finishMini();
+    },
+    render(g, m) {
+      const ox = Math.round((W - 400) / 2), def = LEVELS[1];
+      const gr = g.createLinearGradient(0, 0, 0, 90); gr.addColorStop(0, '#4a7bd0'); gr.addColorStop(1, '#b4d0ff'); g.fillStyle = gr; g.fillRect(0, 0, W, 90);
+      g.fillStyle = '#3a3f55'; g.fillRect(0, 22, W, 70);
+      for (let x = 0; x < W; x += 4) for (let y = 26; y < 88; y += 5) { const h = hash(x, y); if (h > .55) { g.fillStyle = ['#e63946', '#ffffff', '#1d4e89', '#ffd166'][Math.floor(h * 13) % 4]; g.fillRect(x, y, 2, 2); } }
+      g.fillStyle = '#2f7ed8'; g.fillRect(0, 90, W, VIEW_H - 90);
+      g.fillStyle = 'rgba(255,255,255,.18)'; for (let k = -6; k <= 6; k++) { g.beginPath(); g.moveTo(ox + 200 + k * 30, 90); g.lineTo(ox + 200 + k * 110, VIEW_H); g.lineTo(ox + 201 + k * 110, VIEW_H); g.lineTo(ox + 201 + k * 30, 90); g.fill(); }
+      g.fillStyle = '#ffffff'; g.fillRect(0, GGND + 2, W, 2);
+      g.fillStyle = 'rgba(255,255,255,.28)';
+      for (let x = GX0; x <= GX1; x += 6) g.fillRect(ox + x, GTOP, 1, GGND - GTOP);
+      for (let y = GTOP; y <= GGND; y += 6) g.fillRect(ox + GX0, y, GX1 - GX0, 1);
+      g.fillStyle = '#ffffff'; g.fillRect(ox + GX0 - 4, GTOP - 4, 4, GGND - GTOP + 6); g.fillRect(ox + GX1, GTOP - 4, 4, GGND - GTOP + 6); g.fillRect(ox + GX0 - 4, GTOP - 4, GX1 - GX0 + 8, 4);
+      def._pk = def._pk || charSprites(LEVELS[1].partner.look);
+      g.imageSmoothingEnabled = false; g.drawImage(def._pk[0], ox + Math.round(m.kp.x) - 16, GGND - 44 + Math.round(m.kp.y), 31, 44);
+      if (m.ph !== 'res' || m.msg.startsWith('Daneben')) {
+        const b = m.ball; g.fillStyle = '#222'; g.beginPath(); g.arc(ox + b.x, b.y, b.r + 1, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ox + b.x, b.y, b.r, 0, 7); g.fill();
+      }
+      if (m.ph === 'aim' && NET.role !== 'client') { g.fillStyle = 'rgba(255,255,255,' + (0.4 + Math.sin(time * 5) * 0.3) + ')'; g.fillRect(ox + 198, 186, 4, 10); g.fillRect(ox + 195, 186, 10, 3); }
+    },
+    hud(m) { const n = miniNames(), you = NET.role === 'client' ? '◀ ▶ bewegen, ⤒ springen – halte den Ball!' : 'Wische nach oben, um zu schießen (Richtung & Höhe)';
+      return `${n[0]} ${m.goals} : ${m.saves} ${n[1]} 🧤<small>Schuss ${Math.min(m.shot + 1, m.max)}/${m.max} · ${you}${m.ai ? ' · Torhüterin: Computer' : ''}</small>`; },
+    snap(m) { return { ph: m.ph, t: Math.round(m.t * 100) / 100, sh: m.shot, g: m.goals, s: m.saves, b: [Math.round(m.ball.x), Math.round(m.ball.y), Math.round(m.ball.r * 10) / 10], k: [Math.round(m.kp.x), Math.round(m.kp.y)], msg: m.msg, ov: m.over, ai: m.ai ? 1 : 0 }; },
+    apply(m, s) { Object.assign(m, { ph: s.ph, t: s.t, shot: s.sh, goals: s.g, saves: s.s, msg: s.msg, over: s.ov, ai: !!s.ai }); Object.assign(m.ball, { x: s.b[0], y: s.b[1], r: s.b[2] }); m.kp.x = s.k[0]; m.kp.y = s.k[1]; },
+  },
+};
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); }
+function miniNames() {
+  const k = mini && mini.kind, lv = k === 'pen' ? LEVELS[1] : LEVELS[0];
+  return [CONFIG.heroName, lv.partner.name];
+}
+function startMini(kind, ret) {                                   // nur Host / Solo
+  closeChoice(); closeMinigame();
+  mini = MINI[kind].init(); mini.kind = kind; mini.ret = ret; mini.seq = ++miniSeq;
+  setState('mini'); applyMiniUI(); broadcastState();
+}
+function finishMini() {
+  if (!mini || !isAuth()) return;
+  const ret = mini.ret; mini = null;
+  if (ret === 'resume') { setState('play'); broadcastState(); }
+  else if (ret === 'next') { if (levelIdx + 1 < LEVELS.length) startLevel(levelIdx + 1); else showEnd(); }
+  else if (NET.role === 'solo') backToTitle(false);
+  else { setState('wait'); broadcastState(); openSelect(); }
+}
+function applyMiniUI() {
+  if (!mini) return; const k = mini.kind, role = NET.role;
+  $('mf-red').style.display = k === 'fish' && role !== 'client' ? 'flex' : 'none';
+  $('mf-blue').style.display = k === 'fish' && role !== 'host' ? 'flex' : 'none';
+  ['mp-left', 'mp-right', 'mp-jump'].forEach(id => $(id).style.display = k === 'pen' && role === 'client' ? 'flex' : 'none');
+}
+let miniHudCache = '';
+function miniHud() {
+  if (!mini) return; const h = MINI[mini.kind].hud(mini);
+  if (h !== miniHudCache) { miniHudCache = h; $('mini-hud').innerHTML = h; }
+  $('mini-msg').textContent = mini.msg || '';
+}
+function miniThrow(side) {
+  if (!mini || mini.kind !== 'fish') return;
+  if (isAuth()) { if (side === 1) mini.blueAI = false; MINI.fish.throw(mini, side); }
+  else netSend({ t: 'mi', a: 'throw' });
+}
+bindBtn($('mf-red'), () => miniThrow(0));
+bindBtn($('mf-blue'), () => miniThrow(1));
+const kIn = { l: 0, r: 0, j: 0 };
+function sendKeeper() { netSend({ t: 'mi', a: 'k', l: kIn.l, r: kIn.r, j: kIn.j }); }
+bindBtn($('mp-left'), () => { kIn.l = 1; sendKeeper(); }, () => { kIn.l = 0; sendKeeper(); });
+bindBtn($('mp-right'), () => { kIn.r = 1; sendKeeper(); }, () => { kIn.r = 0; sendKeeper(); });
+bindBtn($('mp-jump'), () => { kIn.j = 1; sendKeeper(); }, () => { kIn.j = 0; sendKeeper(); });
+// Wischen zum Schießen (Elfmeter)
+let swipe = null;
+canvas.addEventListener('pointerdown', e => { if (state === 'mini' && mini && mini.kind === 'pen' && NET.role !== 'client') swipe = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointerup', e => {
+  if (!swipe) return; const s = window.innerHeight / VIEW_H, dx = (e.clientX - swipe.x) / s, dy = (e.clientY - swipe.y) / s; swipe = null;
+  if (!mini || mini.kind !== 'pen' || mini.ph !== 'aim') return;
+  if (dy > -15) { toast('Nach oben wischen! ☝️'); return; }
+  MINI.pen.shoot(mini, Math.max(30, Math.min(370, 200 + dx * 1.4)), Math.max(8, Math.min(200, 208 + dy * 1.15)));
+});
+
+/* ---------- Emotes ---------- */
+function showEmote(i, e) { if (chars[i]) chars[i].emo = { e, until: time + 2.6 }; }
+$('btn-emo').addEventListener('click', () => $('emotes').classList.toggle('show'));
+document.querySelectorAll('#emotes button').forEach(b => b.addEventListener('click', () => {
+  const e = b.textContent; showEmote(meIdx(), e); netSend({ t: 'emo', e }); $('emotes').classList.remove('show');
+}));
+
+/* ---------- Menüs: Pause, Quest-Auswahl ---------- */
+let paused = false, muted = false, chosenStart = null;
+try { muted = localStorage.getItem('lebensreise-muted') === '1'; } catch (e) {}
+function maxReached() { try { return Math.min(+localStorage.getItem('lebensreise-max') || 0, LEVELS.length - 1); } catch (e) { return 0; } }
+function setMax(i) { try { localStorage.setItem('lebensreise-max', Math.max(maxReached(), i)); } catch (e) {} }
+function openSelect() {
+  const g = $('select-grid'); g.innerHTML = ''; const max = maxReached();
+  LEVELS.forEach((d, i) => {
+    const b = document.createElement('button'); b.className = 'mbtn'; b.disabled = i > max; if (i > max) b.style.opacity = .35;
+    b.innerHTML = `${i + 1}. ${d.name}<small>${d.chapter}${i > max ? ' · 🔒' : ''}</small>`;
+    b.onclick = () => pick(i); g.appendChild(b);
+  });
+  [['fish', 0], ['pen', 1]].forEach(([k, need]) => {
+    const b = document.createElement('button'); b.className = 'mbtn'; b.disabled = need > max; if (need > max) b.style.opacity = .35;
+    b.innerHTML = `${MINI[k].title}<small>Minispiel · 1 gegen 1${need > max ? ' · 🔒' : ''}</small>`; b.onclick = () => pick(k); g.appendChild(b);
+  });
+  $('select').classList.add('show');
+  function pick(x) {
+    $('select').classList.remove('show'); $('pause').classList.remove('show'); paused = false;
+    if (state === 'title') { chosenStart = x; $('chosen').textContent = 'Start: ' + (typeof x === 'number' ? `${x + 1}. ${LEVELS[x].name}` : MINI[x].title); return; }
+    if (typeof x === 'number') startLevel(x); else startMini(x, 'menu');
+  }
+}
+$('select-close').addEventListener('click', () => { $('select').classList.remove('show'); if (state === 'wait' && NET.role === 'host') startLevel(levelIdx); });
+$('btn-select').addEventListener('click', openSelect);
+$('btn-pause').addEventListener('click', () => {
+  paused = NET.role === 'solo'; $('pause').classList.add('show');
+  $('p-select').style.display = NET.role === 'client' ? 'none' : ''; $('p-sound').textContent = muted ? '🔇 Ton: aus' : '🔊 Ton: an';
+});
+$('p-resume').addEventListener('click', () => { $('pause').classList.remove('show'); paused = false; });
+$('p-select').addEventListener('click', () => { openSelect(); });
+$('p-sound').addEventListener('click', () => { muted = !muted; try { localStorage.setItem('lebensreise-muted', muted ? '1' : '0'); } catch (e) {} $('p-sound').textContent = muted ? '🔇 Ton: aus' : '🔊 Ton: an'; });
+$('p-title').addEventListener('click', () => backToTitle(true));
+function backToTitle(disconnect) {
+  $('pause').classList.remove('show'); paused = false; mini = null;
+  if (disconnect && NET.role !== 'solo') { const c = NET.conn; NET.conn = null; NET.role = 'solo'; NET.hostCode = null; try { c && c.close(); } catch (e) {} try { NET.peer && NET.peer.destroy(); } catch (e) {} NET.peer = null; document.body.classList.add('solo'); }
+  setState('title'); $('end').classList.remove('show'); refreshTitle(); $('title').classList.add('show');
+}
+function refreshTitle() {
+  const s = loadSave(), max = maxReached();
+  $('btn-restart').style.display = s > 0 ? '' : 'none';
+  $('btn-select').style.display = max > 0 ? '' : 'none';
+  $('btn-solo').textContent = s > 0 ? `▶ Weiterspielen (Quest ${s + 1})` : '▶ Allein spielen';
 }
 
 /* ---------- Eingabe ---------- */
@@ -1556,7 +2051,7 @@ function bindBtn(el, down, up) {
 }
 bindBtn($('jump'), () => { input.jumpHeld = true; input.jumpPressed = true; }, () => { input.jumpHeld = false; });
 bindBtn($('swap'), swapChar);
-bindBtn($('act'), () => { input.actPressed = true; });
+bindBtn($('act'), () => { input.actPressed = true; input.actHeld = true; }, () => { if (input.actHeld) input.actReleased = true; input.actHeld = false; });
 const KEYS = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
@@ -1566,14 +2061,19 @@ addEventListener('keydown', e => {
     else if (state === 'dialog') $('tapcatch').dispatchEvent(new PointerEvent('pointerdown'));
   }
   if (['Shift', 'Tab', 'e'].includes(e.key)) { e.preventDefault(); swapChar(); }
-  if (['f', 'Enter'].includes(e.key) && state === 'play') input.actPressed = true;
+  if (['f', 'Enter'].includes(e.key) && state === 'play' && !e.repeat) { input.actPressed = true; input.actHeld = true; }
 });
-addEventListener('keyup', e => { if (KEYS[e.key]) input[KEYS[e.key]] = false; if ([' ', 'ArrowUp', 'w'].includes(e.key)) input.jumpHeld = false; });
+addEventListener('keyup', e => {
+  if (['f', 'Enter'].includes(e.key)) { if (input.actHeld) input.actReleased = true; input.actHeld = false; } if (KEYS[e.key]) input[KEYS[e.key]] = false; if ([' ', 'ArrowUp', 'w'].includes(e.key)) input.jumpHeld = false; });
 document.addEventListener('touchmove', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ---------- Start ---------- */
-function startSolo(fromStart) { unlockAudio(); NET.role = 'solo'; document.body.classList.add('solo'); $('title').classList.remove('show'); startLevel(fromStart ? 0 : loadSave()); }
+function startSolo(fromStart) {
+  unlockAudio(); NET.role = 'solo'; document.body.classList.add('solo'); $('title').classList.remove('show');
+  if (!fromStart && typeof chosenStart === 'string') { startMini(chosenStart, 'menu'); return; }
+  startLevel(fromStart ? 0 : chosenStart !== null ? chosenStart : loadSave());
+}
 $('btn-solo').addEventListener('click', () => startSolo(false));
 $('btn-restart').addEventListener('click', () => { save(0); startSolo(true); });
 $('btn-host').addEventListener('click', () => { unlockAudio(); hostOnline(); });
@@ -1591,7 +2091,7 @@ $('btn-again').addEventListener('click', () => {
 $('title-h').textContent = fmt(CONFIG.title);
 $('title-sub').textContent = fmt(CONFIG.subtitle);
 document.title = fmt(CONFIG.title);
-if (loadSave() > 0) { $('btn-restart').style.display = ''; $('btn-solo').textContent = `▶ Weiterspielen (Quest ${loadSave() + 1})`; }
+refreshTitle();
 
 (function () {                                  // Home-Bildschirm-Icon
   const c = document.createElement('canvas'); c.width = c.height = 180; const g = c.getContext('2d');
@@ -1606,7 +2106,7 @@ loadLevel(0);
 let last = performance.now(), acc = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!(window.innerHeight > window.innerWidth) || NET.role !== 'solo') {
+  if ((!(window.innerHeight > window.innerWidth) && !paused) || NET.role !== 'solo') {
     acc += dt; while (acc >= STEP) { update(STEP); acc -= STEP; }
   }
   mgTick(dt); render(); requestAnimationFrame(frame);
@@ -1614,7 +2114,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 window.__game = { get state() { return state; }, get lvl() { return lvl; }, get chars() { return chars; }, get net() { return NET; },
-  get levelIdx() { return levelIdx; }, get seq() { return levelSeq; }, input, startLevel, swapChar, advanceDialog, LEVELS, doAction, get mg() { return mgState; }, get choice() { return choice; } };
+  get levelIdx() { return levelIdx; }, get seq() { return levelSeq; }, input, startLevel, swapChar, advanceDialog, LEVELS, doAction, get mg() { return mgState; }, get choice() { return choice; }, get mini() { return mini; }, startMini, MINI, showEmote, drop() { const c = NET.conn; try { c.close(); } catch (e) {} onDisconnect(); } };
 </script>
 </body>
 </html>
