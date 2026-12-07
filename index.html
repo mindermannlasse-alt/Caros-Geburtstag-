@@ -260,7 +260,7 @@ const CONFIG = {
     { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '9251523a38138329fa95aed3', credential: 'LK9LI7Y1DSIoeiVY' },
   ],
   endTitle:   'Alles Gute zum 26. Geburtstag, {hero}! 🎂',
-  endMessage: '26 Jahre und immernoch slay. Von Buxtehude Dänemark nach Braunschweig bis nach Hamburg und Helsinki. Danke, dass du so bist wie du bist und ich bei so vielen Quests mitspielen durfte. XOXO 🥂\n\n– Lasse',
+  endMessage: '26 Jahre, 8 Kapitel – von Sandburgen in Dänemark über IngMa bis zur Sauna in Helsinki. Danke, dass ich bei so vielen Quests mitspielen durfte. Auf alle Abenteuer, die noch kommen! 🥂\n\n– Lasse',
 };
 
 /* Aussehen der Figuren
@@ -1645,7 +1645,7 @@ function onNet(m) {
     else if (m.t === 'hold') lvl.hold[1] = !!m.on;
     else if (m.t === 'asked') lvl.miniAsked = true;
     else if (m.t === 'mini') { if (state === 'play') startMini(m.k, 'resume'); }
-    else if (m.t === 'mi' && mini) { if (m.a === 'throw') MINI.fish.throw(mini, 1); else if (m.a === 'k') mini.kIn = { l: m.l, r: m.r, j: m.j }; }
+    else if (m.t === 'mi' && mini) { if (m.a === 'down') MINI.fish.press(mini, 1); else if (m.a === 'up') MINI.fish.release(mini, 1); else if (m.a === 'k') mini.kIn = { l: m.l, r: m.r, j: m.j }; }
     else if (m.t === 'adv') { if (state === 'dialog') advanceDialog(); }
     else if (m.t === 'again') { $('end').classList.remove('show'); startLevel(0); }
     else if (m.t === 'hello') broadcastState();
@@ -1815,21 +1815,44 @@ const GX0 = 110, GX1 = 290, GTOP = 56, GGND = 160;       // Tor beim Elfmeter (l
 const MINI = {
   fish: {
     title: '🎣 Käscher-Duell',
+    // Käscher-Zustände: idle (pendelt) → aim (Taste gehalten, Weite lädt) → out (fliegt durch die Luft)
+    //                   → dip (taucht ein, fängt) → back (herausgehoben, fliegt zurück, fängt nichts)
+    REST: [52, 348], MIN: 30, MAX: 200, CHARGE: 0.9, FLY: 0.32, DIP: 0.18, R: 20,
     init() {
       const fish = [];
       for (let i = 0; i < 14; i++) fish.push({ x: 110 + Math.random() * 180, y: 30 + Math.random() * 164, a: Math.random() * 6.28, sp: 32 + Math.random() * 30, t: Math.random() * 2, c: 0, fl: 0 });
-      return { fish, nets: [{ y: 112, t: -1, cd: 0 }, { y: 112, t: -1, cd: 0 }], sc: [0, 0], clock: 0, over: 0, blueAI: NET.role === 'solo', aiT: 1, msg: '' };
+      const net = () => ({ y: 112, mode: 'idle', t: 0, ch: 0, tx: 0, cd: 0 });
+      return { fish, nets: [net(), net()], sc: [0, 0], clock: 0, over: 0, blueAI: NET.role === 'solo', aiT: 1, msg: '' };
     },
-    hx(n, s) { const r = n.t >= 0 ? Math.sin(Math.PI * Math.min(1, n.t / 0.6)) : 0; return s ? 348 - r * 170 : 52 + r * 170; },
-    throw(m, s) { const n = m.nets[s]; if (n.t < 0 && n.cd <= 0 && !m.over) { n.t = 0; SFX.jump(); } },
+    target(s, ch) { const d = this.MIN + ch * (this.MAX - this.MIN); return s ? this.REST[1] - d : this.REST[0] + d; },
+    hx(n, s) {                                              // aktuelle x-Position des Käscherkopfs
+      const rest = this.REST[s];
+      if (n.mode === 'out') return rest + (n.tx - rest) * Math.min(1, n.t / this.FLY);
+      if (n.mode === 'dip') return n.tx;
+      if (n.mode === 'back') return n.tx + (rest - n.tx) * Math.min(1, n.t / this.FLY);
+      return rest;
+    },
+    lift(n) {                                               // Höhe über dem Wasser (für den Bogen)
+      if (n.mode === 'out' || n.mode === 'back') return Math.sin(Math.PI * Math.min(1, n.t / this.FLY)) * 14;
+      return 0;
+    },
+    press(m, s) { const n = m.nets[s]; if (n.mode === 'idle' && n.cd <= 0 && !m.over) { n.mode = 'aim'; n.ch = 0; } },
+    release(m, s, ch) {
+      const n = m.nets[s]; if (n.mode !== 'aim') return;
+      if (ch !== undefined) n.ch = ch;
+      n.tx = this.target(s, n.ch); n.mode = 'out'; n.t = 0; SFX.jump();
+    },
     update(m, dt) {
       m.clock += dt;
       m.nets.forEach((n, s) => {
-        if (n.t < 0) { n.y = 112 + Math.sin(m.clock * (s ? 1.9 : 1.6) + s * 2) * 78; if (n.cd > 0) n.cd -= dt; return; }
+        if (n.mode === 'idle') { n.y = 112 + Math.sin(m.clock * (s ? 1.9 : 1.6) + s * 2) * 78; if (n.cd > 0) n.cd -= dt; return; }
+        if (n.mode === 'aim') { n.ch = Math.min(1, n.ch + dt / this.CHARGE); return; }
         n.t += dt;
-        if (n.t >= 0.6) { n.t = -1; n.cd = 0.25; return; }
-        const hx = this.hx(n, s);
-        m.fish.forEach(f => { if (!f.c && Math.hypot(f.x - hx, f.y - n.y) < 20) { f.c = s + 1; m.sc[s]++; SFX.coin(); } });
+        if (n.mode === 'out' && n.t >= this.FLY) { n.mode = 'dip'; n.t = 0; tone(220, .12, 'triangle', .07, .5); }
+        if (n.mode === 'dip') {
+          m.fish.forEach(f => { if (!f.c && Math.hypot(f.x - n.tx, f.y - n.y) < this.R) { f.c = s + 1; m.sc[s]++; SFX.coin(); } });
+          if (n.t >= this.DIP) { n.mode = 'back'; n.t = 0; }
+        } else if (n.mode === 'back' && n.t >= this.FLY) { n.mode = 'idle'; n.t = 0; n.cd = 0.2; }
       });
       const live = m.fish.filter(f => !f.c), boost = 1 + (14 - live.length) * 0.06;
       live.forEach(f => {
@@ -1840,13 +1863,21 @@ const MINI = {
         f.fl = Math.cos(f.a) < 0 ? 1 : 0;
       });
       if (m.blueAI && (m.aiT -= dt) <= 0) {                     // Computer spielt Blau (nur allein)
-        m.aiT = 0.18; const n = m.nets[1];
-        if (n.t < 0 && n.cd <= 0 && live.some(f => f.x > 200 && Math.abs(f.y - n.y) < 12) && Math.random() < 0.45) this.throw(m, 1);
+        m.aiT = 0.2; const n = m.nets[1];
+        if (n.mode === 'idle' && n.cd <= 0) {
+          // zielt auf einen Fisch in Höhe des Käschers und schätzt, wo er beim Eintauchen ist (nicht perfekt)
+          const f = live.find(f => Math.abs(f.y - n.y) < 14 && f.x > 150);
+          if (f && Math.random() < 0.35) {
+            const lead = f.x + Math.cos(f.a) * f.sp * boost * this.FLY + (Math.random() - .5) * 50;
+            const ch = Math.max(0, Math.min(1, ((this.REST[1] - lead) - this.MIN) / (this.MAX - this.MIN)));
+            n.mode = 'aim'; this.release(m, 1, ch);
+          }
+        }
       }
       if (!live.length && !m.over) {
         m.over = 3.5; SFX.win();
-        const [a, b] = m.sc, n = miniNames();
-        m.msg = a === b ? 'Unentschieden! 🤝' : `${a > b ? n[0] : n[1]} gewinnt! 🏆`;
+        const [a, b] = m.sc, nm = miniNames();
+        m.msg = a === b ? 'Unentschieden! 🤝' : `${a > b ? nm[0] : nm[1]} gewinnt! 🏆`;
       }
       if (m.over > 0 && (m.over -= dt) <= 0) finishMini();
     },
@@ -1859,17 +1890,26 @@ const MINI = {
       for (const f of m.fish) { if (f.c) continue; const s = emo('🐟', 13, 16);
         if (f.fl) { g.save(); g.translate(ox + Math.round(f.x) + 8, Math.round(f.y) - 8); g.scale(-1, 1); g.drawImage(s, 0, 0); g.restore(); } else g.drawImage(s, ox + Math.round(f.x) - 8, Math.round(f.y) - 8); }
       m.nets.forEach((n, s) => {
-        const hx = ox + this.hx(n, s), col = s ? '#1d4ed8' : '#e63946', base = s ? ox + 400 : ox;
-        g.fillStyle = col; g.fillRect(Math.min(base, hx), Math.round(n.y) - 2, Math.abs(hx - base), 4);
-        g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(hx, n.y, 18, 0, 7); g.fill();
+        const col = s ? '#1d4ed8' : '#e63946', base = s ? ox + 400 : ox, R = this.R;
+        if (n.mode === 'aim') {                              // Zielkreis zeigt die Wurfweite
+          const tx = ox + this.target(s, n.ch);
+          g.strokeStyle = col; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath(); g.arc(tx, n.y, R, 0, 7); g.stroke(); g.setLineDash([]);
+          g.fillStyle = col; g.globalAlpha = .5; g.fillRect(Math.min(base, tx), Math.round(n.y), Math.abs(tx - base), 1); g.globalAlpha = 1;
+        }
+        const hx = ox + this.hx(n, s), up = this.lift(n), hy = n.y - up, air = n.mode === 'out' || n.mode === 'back';
+        if (air) { g.fillStyle = 'rgba(20,40,80,.18)'; g.beginPath(); g.ellipse(hx, n.y + 4, R * .8, R * .35, 0, 0, 7); g.fill(); }
+        if (n.mode === 'dip') { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(hx, n.y, R + 3 + n.t * 40, 0, 7); g.stroke(); }
+        g.fillStyle = col; g.fillRect(Math.min(base, hx), Math.round(hy) - 2, Math.abs(hx - base), 4);
+        g.fillStyle = n.mode === 'dip' ? 'rgba(30,90,160,.35)' : 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(hx, hy, R - 2, 0, 7); g.fill();
         g.strokeStyle = 'rgba(20,30,60,.6)'; g.lineWidth = 1;
-        for (let k = -16; k <= 16; k += 5) { g.beginPath(); g.moveTo(hx + k, n.y - 16); g.lineTo(hx + k, n.y + 16); g.moveTo(hx - 16, n.y + k); g.lineTo(hx + 16, n.y + k); g.stroke(); }
-        g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.arc(hx, n.y, 18, 0, 7); g.stroke(); g.lineWidth = 1;
+        for (let k = -16; k <= 16; k += 5) { g.beginPath(); g.moveTo(hx + k, hy - 16); g.lineTo(hx + k, hy + 16); g.moveTo(hx - 16, hy + k); g.lineTo(hx + 16, hy + k); g.stroke(); }
+        g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.arc(hx, hy, R - 2, 0, 7); g.stroke(); g.lineWidth = 1;
+        if (n.mode === 'back') { const k = m.fish.filter(f => f.c === s + 1).length; if (k && n.t < this.FLY * .8) g.drawImage(emo('🐟', 11, 14), hx - 7, hy - 7); }
       });
     },
-    hud(m) { const n = miniNames(); return `🔴 ${n[0]} ${m.sc[0]} : ${m.sc[1]} ${n[1]} 🔵<small>${m.blueAI ? 'Blau spielt der Computer – tippe den blauen Knopf, um selbst mitzuspielen' : 'WERFEN, wenn Fische vor deinem Käscher schwimmen!'}</small>`; },
-    snap(m) { return { f: m.fish.map(f => [Math.round(f.x), Math.round(f.y), f.c, f.fl]), n: m.nets.map(n => [Math.round(n.y), Math.round(n.t * 100) / 100]), sc: m.sc, ov: m.over, msg: m.msg, ai: m.blueAI ? 1 : 0 }; },
-    apply(m, s) { m.fish = s.f.map(a => ({ x: a[0], y: a[1], c: a[2], fl: a[3] })); m.nets = s.n.map(a => ({ y: a[0], t: a[1] })); m.sc = s.sc; m.over = s.ov; m.msg = s.msg; m.blueAI = !!s.ai; },
+    hud(m) { const nm = miniNames(); return `🔴 ${nm[0]} ${m.sc[0]} : ${m.sc[1]} ${nm[1]} 🔵<small>${m.blueAI ? 'Blau spielt der Computer – tippe den blauen Knopf, um selbst mitzuspielen' : 'Drücken = Höhe festlegen · halten = weiter werfen · loslassen = Wurf!'}</small>`; },
+    snap(m) { return { f: m.fish.map(f => [Math.round(f.x), Math.round(f.y), f.c, f.fl]), n: m.nets.map(n => [Math.round(n.y), n.mode, Math.round(n.t * 100) / 100, Math.round(n.ch * 100) / 100, Math.round(n.tx)]), sc: m.sc, ov: m.over, msg: m.msg, ai: m.blueAI ? 1 : 0 }; },
+    apply(m, s) { m.fish = s.f.map(a => ({ x: a[0], y: a[1], c: a[2], fl: a[3] })); m.nets = s.n.map(a => ({ y: a[0], mode: a[1], t: a[2], ch: a[3], tx: a[4] })); m.sc = s.sc; m.over = s.ov; m.msg = s.msg; m.blueAI = !!s.ai; },
   },
   pen: {
     title: '🥅 Elfmeterschießen',
@@ -1964,13 +2004,15 @@ function miniHud() {
   if (h !== miniHudCache) { miniHudCache = h; $('mini-hud').innerHTML = h; }
   $('mini-msg').textContent = mini.msg || '';
 }
-function miniThrow(side) {
+function miniNet(side, down) {                                   // WERFEN gedrückt / losgelassen
   if (!mini || mini.kind !== 'fish') return;
-  if (isAuth()) { if (side === 1) mini.blueAI = false; MINI.fish.throw(mini, side); }
-  else netSend({ t: 'mi', a: 'throw' });
+  if (isAuth()) {
+    if (side === 1 && down) mini.blueAI = false;
+    if (down) MINI.fish.press(mini, side); else MINI.fish.release(mini, side);
+  } else netSend({ t: 'mi', a: down ? 'down' : 'up' });
 }
-bindBtn($('mf-red'), () => miniThrow(0));
-bindBtn($('mf-blue'), () => miniThrow(1));
+bindBtn($('mf-red'), () => miniNet(0, true), () => miniNet(0, false));
+bindBtn($('mf-blue'), () => miniNet(1, true), () => miniNet(1, false));
 const kIn = { l: 0, r: 0, j: 0 };
 function sendKeeper() { netSend({ t: 'mi', a: 'k', l: kIn.l, r: kIn.r, j: kIn.j }); }
 bindBtn($('mp-left'), () => { kIn.l = 1; sendKeeper(); }, () => { kIn.l = 0; sendKeeper(); });
