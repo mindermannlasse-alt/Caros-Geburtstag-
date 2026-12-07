@@ -99,7 +99,7 @@
   #tapcatch.show { display: block; }
 
   #end { background: rgba(27,20,48,.5); }
-  #end p { max-width: 580px; font-size: 17px; line-height: 1.5; margin: 6px 0 14px; }
+  #end p { white-space: pre-line; max-width: 580px; font-size: 17px; line-height: 1.5; margin: 6px 0 14px; }
 
   #toast { position: absolute; top: 24%; left: 50%; transform: translateX(-50%); background: rgba(20,12,40,.88);
     border: 2px solid #ffd166; border-radius: 12px; padding: 8px 16px; font-weight: 700; font-size: 15px;
@@ -252,9 +252,15 @@ const CONFIG = {
   subtitle:   '14.12. · 26 Jahre · 8 Quests',
   // Optional für stabilere Verbindung über Mobilfunk (TURN-Server), siehe README:
   turnCredentialsUrl: '',                 // z. B. 'https://DEINNAME.metered.live/api/v1/turn/credentials?apiKey=...'
-  iceServers: [],                         // alternativ: Liste direkt eintragen
+  iceServers: [                           // Metered TURN (Free Trial)
+    { urls: 'stun:stun.relay.metered.ca:80' },
+    { urls: 'turn:global.relay.metered.ca:80', username: '9251523a38138329fa95aed3', credential: 'LK9LI7Y1DSIoeiVY' },
+    { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: '9251523a38138329fa95aed3', credential: 'LK9LI7Y1DSIoeiVY' },
+    { urls: 'turn:global.relay.metered.ca:443', username: '9251523a38138329fa95aed3', credential: 'LK9LI7Y1DSIoeiVY' },
+    { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '9251523a38138329fa95aed3', credential: 'LK9LI7Y1DSIoeiVY' },
+  ],
   endTitle:   'Alles Gute zum 26. Geburtstag, {hero}! 🎂',
-  endMessage: 'Hier kommt deine persönliche Nachricht hin – was du ihr wünschst, ein Insider zum Schluss …',
+  endMessage: '26 Jahre und immernoch slay. Von Buxtehude Dänemark nach Braunschweig bis nach Hamburg und Helsinki. Danke, dass du so bist wie du bist und ich bei so vielen Quests mitspielen durfte. XOXO 🥂\n\n– Lasse',
 };
 
 /* Aussehen der Figuren
@@ -275,7 +281,7 @@ const LOOK = {
   heroHH:     { hair: HAIR_HERO, style: 'long', top: '#c9a66b', legs: 'pants', bottom: '#2b2d42', acc: ['scarf'], scarf: '#e85d75' },
   lasse:      { hair: '#e3c16f', style: 'short', top: '#457b9d', legs: 'pants', bottom: '#2b2d42' },
   heroFI:     { hair: HAIR_HERO, style: 'long', top: '#1d3557', legs: 'pants', bottom: '#2b2d42', acc: ['beanie', 'scarf'], beanie: '#e63946', scarf: '#ffffff' },
-  giulia:     { hair: '#2b1a12', style: 'long', top: '#2a9d8f', legs: 'pants', bottom: '#2b2d42', acc: ['beanie', 'scarf'], beanie: '#f4a261', scarf: '#e9c46a' },
+  justine:    { hair: '#2b1a12', style: 'long', top: '#2a9d8f', legs: 'pants', bottom: '#2b2d42', acc: ['beanie', 'scarf'], beanie: '#f4a261', scarf: '#e9c46a' },
   opponent:   { hair: '#222222', style: 'pony', top: '#e63946', legs: 'skirt', bottom: '#ffffff', acc: ['stick'] },
   keeper:     { hair: '#222222', style: 'short', top: '#ff9f1c', legs: 'pants', bottom: '#333333', acc: ['glasses'] },
   guest1:     { hair: '#222222', style: 'short', top: '#ffbe0b', legs: 'pants', bottom: '#3a3a4a' },
@@ -491,13 +497,13 @@ const LEVELS = [
       minigame: { title: 'Umrühren! 🍲', text: 'Tippe JETZT, wenn der Löffel im grünen Bereich ist – 3 Mal.' },
       doneText: 'Lohikeitto ist fertig! 😋 Jetzt ab in die Sauna.' },
     enemy: { emoji: '⛄', speed: 18 },
-    hero: LOOK.heroFI, partner: { name: 'Giulia', look: LOOK.giulia },
+    hero: LOOK.heroFI, partner: { name: 'Justine', look: LOOK.justine },
     intro: [
-      { who: 'partner', text: 'Ciao {hero}! Ich hab gehört, hier isst man Lohikeitto und geht danach in die Sauna?' },
+      { who: 'partner', text: 'Salut {hero} ! Ich hab gehört, hier isst man Lohikeitto und geht danach in die Sauna?' },
       { who: 'hero', text: 'Genau! Wir bringen Lachs, Kartoffeln, Dill und Sahne zum Topf (✋) und kochen die Suppe.' },
       { who: null, text: 'Vorsicht: Eis ist rutschig, und die Schneemänner sind nicht so freundlich, wie sie aussehen.' },
     ],
-    outro: [ { who: 'partner', text: 'Lachssuppe und Sauna – perfetto! 🧖‍♀️' } ],
+    outro: [ { who: 'partner', text: 'Lachssuppe und Sauna – c’est parfait ! 🧖‍♀️' } ],
     map: [
       "......................................#............................#..............",
       "......................................#............................#..............",
@@ -524,7 +530,7 @@ const LEVELS = [
       { name: 'Karina', look: LOOK.karina, text: 'Happy Birthday, {hero}! Diesmal ganz ohne Chemie-LK 😄' },
       { name: 'Laura', look: LOOK.laura, text: 'Auf dich, {hero}! Heute aber mit Wasser zwischendurch 😉' },
       { name: 'Mitspielerin', look: LOOK.mateHockey, text: 'Alles Gute! Elfmeter schießen wir später nochmal 🏑' },
-      { name: 'Giulia', look: LOOK.giulia, text: 'Tanti auguri, {hero}! 🇮🇹🎉' },
+      { name: 'Justine', look: LOOK.justine, text: 'Joyeux anniversaire, {hero} ! 🇫🇷🎉' },
     ],
     hero: LOOK.heroParty, partner: { name: 'Lasse', look: LOOK.lasse },
     intro: [
