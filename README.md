@@ -12,7 +12,7 @@ Man kann **allein** spielen und dann zwischen den Figuren wechseln (⇄) oder **
 | 4 | Party mit Laura | Laura | 8 Drinks für die Gruppe holen. Fliegenden Shots ausweichen, Gäste bieten Drinks an (Ja/Nein), Pegel 4 = Filmriss |
 | 5 | TU Braunschweig | Lotti | Boss mit 2 Phasen: IngMa A (3 Treffer), danach Wutanfall und IngMa B mit Integral-Regen (3 Treffer) |
 | 6 | Cafés in Hamburg | Lasse | Klassisches Jump & Run: Kuchen & Franzbrötchen, Möwen, Checkpoints |
-| 7 | Erasmus in Helsinki | *Giulia* (Platzhalter) | Zutaten zum Topf tragen (über Eis), Lohikeitto umrühren (Minispiel), dann in die Sauna |
+| 7 | Erasmus in Helsinki | Justine | Zutaten zum Topf tragen (über Eis), Lohikeitto umrühren (Minispiel), dann in die Sauna |
 | 8 | Der 26. Geburtstag | Lasse | 26 Kerzen sammeln, Freunde gratulieren unterwegs, an der Torte beide ✋ gedrückt halten = auspusten |
 
 **Minispiele (optional):**
@@ -26,7 +26,7 @@ Steuerung: ◀ ▶ laufen · SPRUNG (in der Luft nochmal = Doppelsprung, nur Hel
 ## Noch anpassen
 - `CONFIG.heroName` – der Name des Geburtstagskinds (aktuell „Caro“)
 - `CONFIG.endMessage` – deine Nachricht auf dem Schlussbildschirm
-- In `LEVELS`: die Namen der Hockey-Mitspielerin und der Italienerin (`partner: { name: … }`, in Quest 8 zusätzlich unter `friends`)
+- In `LEVELS`: der Name der Hockey-Mitspielerin (`partner: { name: … }`, in Quest 8 zusätzlich unter `friends`)
 - Glückwunsch-Texte der Freunde in Quest 8 (`friends`)
 - Aussehen in `LOOK` (Haarfarbe, Frisur, Kleidung je Quest), Texte in `intro` / `outro`
 
@@ -52,6 +52,8 @@ Im selben WLAN braucht ihr das nicht. Über Mobilfunk scheitert die direkte Verb
 1. Kostenloses Konto bei **Metered Open Relay** anlegen (metered.ca/tools/openrelay, 20 GB/Monat gratis, dieses Spiel braucht nur wenige MB).
 2. Im Dashboard eine App anlegen und die **„TURN Credentials“-URL mit API-Key** kopieren.
 3. In `index.html` bei `CONFIG.turnCredentialsUrl: ''` einfügen und neu hochladen.
+
+**Bereits eingerichtet:** In `CONFIG.iceServers` steht euer Metered-Zugang (Free Trial, 500 MB). Läuft er ab oder ist er aufgebraucht, verbinden sich die Handys einfach wie vorher ohne Umleitung. Zum Wechseln dort neue Zugangsdaten eintragen.
 Hinweis: Der Key steht dann öffentlich im Repo. Für ein privates Geschenk ist das unkritisch, im schlimmsten Fall verbraucht jemand euer Gratis-Kontingent.
 
 ## Karten-Zeichen
