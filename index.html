@@ -1012,7 +1012,7 @@ function updateWorld(dt, def) {
       const openStation = lvl.stations.find(s => s.type !== 'H' && !s.done);
       if (def.goalNeedsStation && openStation) hint(`Erst ${def.station.label} fertig machen!`);
       else if (missing > 0) hint(`Noch ${missing} ${def.items[0] || ''} fehlen!`);
-      else if (atGoal.length < chars.length) hint(`Wartet aufeinander – beide zum Ziel!`);
+      else if (atGoal.length < chars.length) hint(`Wartet aufeinander. Beide sollen das Ziel erreichen!`);
       else levelComplete();
     }
   }
