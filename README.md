@@ -23,13 +23,6 @@ Nach dem Durchspielen (bzw. für alle erreichten Quests) gibt es auf dem Titelbi
 
 Steuerung: ◀ ▶ laufen · SPRUNG (in der Luft nochmal = Doppelsprung, nur Heldin) · ✋ Aktion (aufheben/abgeben/schießen/brauen; leuchtet gelb, wenn etwas geht) · ⇄ Figur wechseln (nur allein)
 
-## Noch anpassen
-- `CONFIG.heroName` – der Name des Geburtstagskinds (aktuell „Caro“)
-- `CONFIG.endMessage` – deine Nachricht auf dem Schlussbildschirm
-- In `LEVELS`: der Name der Hockey-Mitspielerin (`partner: { name: … }`, in Quest 8 zusätzlich unter `friends`)
-- Glückwunsch-Texte der Freunde in Quest 8 (`friends`)
-- Aussehen in `LOOK` (Haarfarbe, Frisur, Kleidung je Quest), Texte in `intro` / `outro`
-
 ## Online stellen (GitHub Pages)
 1. Neues **öffentliches** Repository auf github.com anlegen, `index.html` hochladen.
 2. *Settings → Pages →* Branch `main`, Ordner `/ (root)` → *Save*.
