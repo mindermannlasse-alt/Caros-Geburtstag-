@@ -913,7 +913,7 @@ function update(dt) {
       if (c.vy > 0 && c.prevY + c.h <= b.y + 8) {
         c.vy = -300;
         if (b.inv <= 0) { if (isAuth()) hitBoss(); else { netSend({ t: 'boss' }); b.inv = 1.2; } }
-      } else if (c.inv <= 0) hurt(c, 'Durchgefallen … nochmal!');
+      } else if (c.inv <= 0) hurt(c, 'Die Antwort war falsch … nochmal!');
     }
     for (const s of lvl.shots) if (c.inv <= 0 && overlap(c, s.x - 4, s.y - 4, 8, 8)) hurt(c, 'Von einer Formel getroffen!');
   });
